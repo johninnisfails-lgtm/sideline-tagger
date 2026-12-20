@@ -9,10 +9,13 @@ A standalone phone app for tagging GAA, LGFA and Camogie matches live. It's the 
 - Live stats, momentum line, **half-time and full-time summaries**, PDF match report, WhatsApp summary
 - **Analysis** across games: shot maps, kickout maps, key players, opposition profiles, XML import and export, YouTube video links
 - Squad (optional; without it you tap squad numbers), matches and club branding
+- **Several teams on one phone**: each with its own club details, squad, matches and analysis. Switch from the Teams button in the header
+- **One-off games** between any two teams, with players typed in for the game or just numbers. They aren't counted in Analysis or sent to Sideline View
+- **Install button** on the tagging pages (one tap on Android; Add to Home Screen steps on iPhone)
 - **Send to Sideline View**: share one or more games as a file (WhatsApp, email, AirDrop), or download it
-- Backup and restore. It can also read a Sideline View backup to bring in a squad, fixtures and club settings
+- Backup and restore of every team in one file. It can also read a Sideline View backup to bring a squad, fixtures and club settings into the current team
 
-Everything is saved on the phone (localStorage). There's no server.
+Everything is saved on the phone, in the browser's IndexedDB (one record per team, plus the team list). There's no server. Data from the first version, which used localStorage, moves across by itself the first time the new version opens.
 
 ## Hosting
 
@@ -34,7 +37,7 @@ The tagger is built from Sideline View's `index.html`, so improvements to the li
 python3 build/build_tagger.py ../sideline-view/index.html index.html
 ```
 
-Each step fails loudly if the piece of Sideline View it changes has moved, so you know what to fix in `build/tagger_steps.py`. After a rebuild, change `CACHE` in `sw.js` (for example `svtagger-v1` → `svtagger-v2`) so phones pick up the update.
+The steps are in `build/tagger_steps.py` (the cut-down tagger), `build/teams_steps.py` (several teams and IndexedDB storage) and `build/oneoff_steps.py` (one-off games). Each step fails loudly if the piece of Sideline View it changes has moved, so you know what to fix in `build/tagger_steps.py`. After a rebuild, change `CACHE` in `sw.js` (for example `svtagger-v2` → `svtagger-v3`) so phones pick up the update.
 
 ## Files
 
