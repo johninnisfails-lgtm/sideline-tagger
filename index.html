@@ -515,8 +515,8 @@ function loadJsPdf(){if(window.jspdf)return Promise.resolve();if(jsPdfLoad)retur
 function repData(m){const usN=m.teams[0].name,them=m.teams[1].name,ev=m.ev||[];
   const side=tm=>{const sh=ev.filter(e=>e.k==='shot'&&e.tm===tm),sc=sh.filter(e=>PTS[e.o]),g=sc.filter(e=>e.o==='goal').length,two=sc.filter(e=>e.o==='two').length,p=sc.filter(e=>e.o==='point').length;
     const ko=ev.filter(e=>e.k==='ko'&&e.tm===tm),kw=ko.filter(e=>e.win===tm).length,okw=ev.filter(e=>e.k==='ko'&&e.tm!==tm&&e.win===tm).length;
-    const byP={};sc.forEach(e=>{const k=e.pl||'Unknown';const o=byP[k]=byP[k]||{g:0,p:0,f:0};if(e.o==='goal')o.g++;else o.p+=PTS[e.o];if(e.src==='Free')o.f++});
-    return{tm,g,pts:p+two*2,two,total:g*3+p+two*2,shots:sh.length,scores:sc.length,wides:sh.filter(e=>e.o==='wide').length,short:sh.filter(e=>e.o==='short').length,frees:sc.filter(e=>e.src==='Free').length,
+    const byP={};sc.forEach(e=>{const k=e.pl||'Unknown';const o=byP[k]=byP[k]||{g:0,p:0,f:0,x:0};if(e.o==='goal')o.g++;else o.p+=PTS[e.o];if(e.src==='Free')o.f++;if(isPB(e))o.x++});
+    return{tm,g,pts:p+two*2,two,total:g*3+p+two*2,shots:sh.length,scores:sc.length,wides:sh.filter(e=>e.o==='wide').length,short:sh.filter(e=>e.o==='short').length,frees:sc.filter(e=>e.src==='Free').length,pbs:sc.filter(isPB).length,
       ko:ko.length,kw,okw,tow:ev.filter(e=>e.k==='tow'&&e.tm===tm).length,tol:ev.filter(e=>e.k==='tol'&&e.tm===tm).length,e45:ev.filter(e=>e.k==='e45'&&e.tm===tm).length,fc:ev.filter(e=>e.k==='fc'&&e.tm===tm).length,
       yc:ev.filter(e=>e.k==='yc'&&e.tm===tm).length,rc:ev.filter(e=>e.k==='rc'&&e.tm===tm).length,byP,shotsXY:sh.filter(e=>e.x!=null)}};
   return{usN,them,a:side(usN),b:side(them)}}
@@ -531,12 +531,12 @@ async function matchPdf(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)retu
   d.setFontSize(28);d.text(sc(R.a),14,62);d.text(sc(R.b),W-14,62,{align:'right'});
   d.setFont('helvetica','normal');d.setFontSize(10);d.setTextColor(90,98,106);const res=R.a.total>R.b.total?R.usN+' won by '+(R.a.total-R.b.total):R.a.total<R.b.total?R.them+' won by '+(R.b.total-R.a.total):'Draw';d.text(res,W/2,62,{align:'center'});
   /* stats table */
-  const rows=[['Scores',R.a.scores,R.b.scores],['Shots',R.a.shots,R.b.shots],['Shot accuracy',R.a.shots?Math.round(R.a.scores/R.a.shots*100)+'%':'–',R.b.shots?Math.round(R.b.scores/R.b.shots*100)+'%':'–'],['Wides',R.a.wides,R.b.wides],['Short / saved',R.a.short,R.b.short],['Scores from frees',R.a.frees,R.b.frees],
+  const rows=[['Scores',R.a.scores,R.b.scores],['Shots',R.a.shots,R.b.shots],['Shot accuracy',R.a.shots?Math.round(R.a.scores/R.a.shots*100)+'%':'–',R.b.shots?Math.round(R.b.scores/R.b.shots*100)+'%':'–'],['Wides',R.a.wides,R.b.wides],['Short / saved',R.a.short,R.b.short],['Scores from frees',R.a.frees,R.b.frees],['Scores from '+PBK()+'s',R.a.pbs,R.b.pbs],
     [ko+' won (own)',R.a.ko?`${R.a.kw} of ${R.a.ko}`:'–',R.b.ko?`${R.b.kw} of ${R.b.ko}`:'–'],[ko+' won (theirs)',R.a.okw,R.b.okw],['Turnovers won',R.a.tow,R.b.tow],['Turnovers lost',R.a.tol,R.b.tol],['45 entries',R.a.e45,R.b.e45],['Frees conceded',R.a.fc,R.b.fc],['Cards (yellow / red)',`${R.a.yc} / ${R.a.rc}`,`${R.b.yc} / ${R.b.rc}`]];
   let y=74;d.setFontSize(10);rows.forEach((r,i)=>{if(i%2===0){d.setFillColor(243,245,244);d.rect(14,y-4.6,W-28,6.6,'F')}d.setTextColor(20,24,28);d.setFont('helvetica','bold');d.text(String(r[1]),40,y,{align:'center'});d.text(String(r[2]),W-40,y,{align:'center'});d.setFont('helvetica','normal');d.setTextColor(70,78,86);d.text(r[0],W/2,y,{align:'center'});y+=6.6});
   /* scorers */
   y+=6;d.setTextColor(20,24,28);d.setFont('helvetica','bold');d.setFontSize(12);d.text('Scorers',14,y);y+=6;d.setFontSize(9.5);
-  const list=s=>Object.entries(s.byP).sort((a,b)=>(b[1].g*3+b[1].p)-(a[1].g*3+a[1].p)).map(([n,o])=>`${n} ${o.g}-${o.p}${o.f?` (${o.f}f)`:''}`);
+  const list=s=>Object.entries(s.byP).sort((a,b)=>(b[1].g*3+b[1].p)-(a[1].g*3+a[1].p)).map(([n,o])=>`${n} ${o.g}-${o.p}${pbNote(o)}`);
   const la=list(R.a),lb=list(R.b),y0=y;d.setFont('helvetica','normal');
   la.forEach((t,i)=>d.text(t,14,y0+i*5));lb.forEach((t,i)=>d.text(t,W/2+4,y0+i*5));y=y0+Math.max(la.length,lb.length,1)*5+6;
   if(!la.length)d.text('No scorers tagged',14,y0);if(!lb.length)d.text('No scorers tagged',W/2+4,y0);
@@ -589,6 +589,7 @@ function liveTally(m){const usN=m.teams[0].name,them=m.teams[1].name,mode=S.ltal
     ['Scores from shots',a.scores+'/'+a.shots+' · '+pc(a.scores,a.shots),b.scores+'/'+b.shots+' · '+pc(b.scores,b.shots),a.scores,b.scores],
     ...(codeShots().includes('two')?[['2-pointers',a.twos,b.twos,a.twos,b.twos]]:[]),
     ['From frees',a.freeTxt,b.freeTxt,a.freePts,b.freePts],
+    ...(a.pbPts||b.pbPts?[['From '+PBK()+'s',a.pbTxt,b.pbTxt,a.pbPts,b.pbPts]]:[]),
     ['Wides',a.wide,b.wide,a.wide,b.wide],
     ['Own kickouts won',a.kow+'/'+a.ko+' · '+pc(a.kow,a.ko),b.kow+'/'+b.ko+' · '+pc(b.kow,b.ko),a.ko?a.kow/a.ko:0,b.ko?b.kow/b.ko:0],
     ['Turnovers won',a.tow,b.tow,a.tow,b.tow],
@@ -606,7 +607,7 @@ function liveTally(m){const usN=m.teams[0].name,them=m.teams[1].name,mode=S.ltal
    ${tallyWorm(m,usN,c1,c2)}<p class="small muted" style="margin:2px 0 0">Line above the middle = ${esc(usN)} ahead; below = ${esc(them)} ahead.</p></div></div>`}
 /* ---------- little explainers ("?" buttons) ---------- */
 const TIPS={
- shots:['Shots','<p><b>Point, 2-pointer, goal:</b> a score. A 2-pointer is a point scored from outside the arc.</p><p><b>Wide:</b> missed, off target. <b>Short:</b> dropped short, saved or blocked.</p><p>Tick <b>From a free</b> before tagging a shot from a placed ball, so frees and play are counted separately.</p><p>Tap the player’s number first if you know it. It’s optional.</p>'],
+ shots:['Shots','<p><b>Point, 2-pointer, goal:</b> a score. A 2-pointer is a point scored from outside the arc.</p><p><b>Wide:</b> missed, off target. <b>Short:</b> dropped short, saved or blocked.</p><p>Tick <b>From a free</b> before tagging a shot from a free, or <b>From a 45</b> (<b>From a 65</b> in hurling and camogie) for one from a 45 or 65, so they’re counted separately from play.</p><p>Tap the player’s number first if you know it. It’s optional.</p>'],
  kto:['Kickouts, turnovers and attacks','<p><b>Kickout won / lost:</b> who won the ball from this team’s kickout.</p><p><b>Turnover won / lost:</b> possession changing hands in open play, from a tackle, block, interception or misplaced pass.</p><p><b>45 entry:</b> the team carried or kicked the ball inside the opposition 45. Comparing entries with scores shows how well you use the ball.</p>'],
  where:['Where on the pitch','<p>When ticked, the pitch pops up after each tag so you can tap where it happened: where a shot was taken, or where a kickout landed. This builds the shot map and heat map.</p><p>Untick it if you only want the stats, or if tagging alone gets too busy.</p>'],
  xml:['Importing XML','<p>If you tag games on video in XML-supported analysis software, export the game as an XML file and import it here. Its scores, shots, kickouts and turnovers join your season analysis.</p><p>You can pick several files at once. Live-tagged games can be exported as XML too.</p>'],
@@ -755,16 +756,16 @@ function vRunLive(raw){const m=vLiveM();if(!m)return null;const usN=m.teams[0].n
   if(pm&&side==='us')pl=pm[1];else{const nm=t.match(/ (?:#|number )?(\d{1,2}) /);if(nm&&+nm[1]>=1&&+nm[1]<=30){const n=nm[1];
     if(isOneoff(m)){const r=((m.roster||{})[side]||[]).find(x=>String(x.num)===n);pl=r&&r.name?'~'+r.name:'#'+n}else if(side==='us'){const p=squad().find(p=>String(p.num||'')===n);pl=p?p.id:'#'+n}else pl='#'+n}}
   if(k==='tol'&&dual&&ms&&ms!=='both')return'In dual tagging, only tag the turnovers your team wins. Your partner tags this one as a turnover won.';
-  const free=/ (from a free|free kick|from the free|free|placed ball|mark) /.test(s)&&LEV[k][1]==='shot';
+  const pb=LEV[k][1]==='shot'&&/ (from|off) (a |the )?(45|65) /.test(s),free=!pb&&/ (from a free|free kick|from the free|free|placed ball|mark) /.test(s)&&LEV[k][1]==='shot';
   let arcNote='';if(loc&&!isStick()){const want=arcFor(k)||aw,sn=arcSnap(loc,want);if(sn.ok)loc=sn.loc;else if(k==='point'){k='two';loc=arcSnap(loc,'out').loc;arcNote=' '+loc.lab+' is outside the arc, so it counts as 2.'}else if(k==='two')arcNote=' Check: '+loc.lab+' is inside the arc.'}
-  const before=m.ev.length;S.lt=side;S.lpl=pl;S.lfree=free;A.lev(k);
+  const before=m.ev.length;S.lt=side;S.lpl=pl;S.lfree=free;S.l45=pb;A.lev(k);
   const m2=vLiveM();if(!m2||m2.ev.length===before)return null;
   const mine=[...m2.ev].filter(e=>isMine(m2,e)).sort((a,b)=>(a.at||0)-(b.at||0));const e0=mine[mine.length-1];
   if(e0&&(loc||vUttT!=null)){const mm=JSON.parse(JSON.stringify(m2)),e=mm.ev.find(x=>x.at===e0.at&&x.k===e0.k);
     if(loc){e.x=loc.x;e.y=loc.y;S.lplace=false}if(vUttT!=null&&vUttT<=e.t&&e.t-vUttT<15)e.t=vUttT;liveSave(mm)}
   const ask=!loc&&S.lplace;if(S.lplace){S.lplace=false;render()}
   const P0=pl&&!pl.startsWith('#')&&!pl.startsWith('~')?P(pl):null;if(pl.startsWith('~'))pl=pl.slice(1);
-  return (LEV[k][0]+(free?' (free)':''))+' · '+(side==='us'?usN:them)+(pl?' · '+(P0?P0.name:pl):'')+(loc?' · '+loc.lab:'')+'.'+arcNote+(ask?' Say a square to place it.':'')}
+  return (LEV[k][0]+(free?' (free)':pb?' ('+PBK()+')':''))+' · '+(side==='us'?usN:them)+(pl?' · '+(P0?P0.name:pl):'')+(loc?' · '+loc.lab:'')+'.'+arcNote+(ask?' Say a square to place it.':'')}
 function vHelpLive(){const r=(a,c)=>`<tr><td><b>${a}</b></td><td>${c}</td></tr>`;
   $('#mdl').innerHTML=`<div class="mod vc-vhelp"><h3>Voice tagging</h3><p class="small muted" style="margin:0 0 10px">Say the action and the squad number. No team word means your team; for the opposition say “their” or their colour. Grid squares: A–F across from your left, 1–10 from your goal to theirs.</p>
   <table class="vc-vt"><tbody>
@@ -782,7 +783,7 @@ function vkGrammarLive(){const N='one two three four five six seven eight nine t
   const tm=['','their ',...cw.map(w=>w+' ')],ph=[];
   const ev=['point','two pointer','goal','wide','short','saved','turnover won','turnover lost','foul','yellow card','red card','forty five entry','kick out won','kick out lost','puck out won','puck out lost'];
   tm.forEach(t=>ev.forEach(e=>{ph.push(t+e);N.forEach(n=>{ph.push(t+e+' '+n);ph.push(t+n+' '+e)});
-    if(['point','two pointer','goal','wide','short'].includes(e)){ph.push(t+e+' from a free');N.forEach(n=>ph.push(t+e+' '+n+' from a free'))}}));
+    if(['point','two pointer','goal','wide','short'].includes(e)){['from a free','from a forty five','from a sixty five'].forEach(w=>{ph.push(t+e+' '+w);N.forEach(n=>ph.push(t+e+' '+n+' '+w))})}}));
   L.forEach(l=>R.forEach(r=>{ph.push(l+' '+r);ph.push('at '+l+' '+r);ph.push(l+' '+r+' inside the arc');ph.push(l+' '+r+' outside the arc')}));
   ph.push('inside the arc','outside the arc');tm.forEach(t=>['point','wide','short'].forEach(e=>{ph.push(t+e+' outside the arc');ph.push(t+e+' inside the arc')}));
   ph.push('scratch that','undo','cancel that','start the clock','stop the clock','pause the clock','second half','show grid','hide grid','help','stop listening','[unk]');return ph}
@@ -847,7 +848,7 @@ function buildEvents(raw){
   const used=new Set(),ev=[],unk={};
   raw.forEach((e,i)=>{const c=e.c.trim();
     if(/^shot$/i.test(c)){let j=raw.findIndex((o,k)=>k!==i&&!used.has(k)&&Math.abs(o.s-e.s)<1.5&&o.tm===e.tm&&outOf(o.c));if(j>=0)used.add(j);const m=j>=0?raw[j]:null;
-      ev.push({k:'shot',t:e.s,tm:e.tm,pl:e.pl||(m&&m.pl)||'',src:/free/i.test(e.st)?'Free':/45/.test(e.st)?'45':/mark/i.test(e.st)?'Mark':/pen/i.test(e.st)?'Penalty':'Play',o:m?outOf(m.c):'unknown',x:e.x,y:e.y,per:e.per})}
+      ev.push({k:'shot',t:e.s,tm:e.tm,pl:e.pl||(m&&m.pl)||'',src:/free/i.test(e.st)?'Free':/65/.test(e.st)?'65':/45/.test(e.st)?'45':/mark/i.test(e.st)?'Mark':/pen/i.test(e.st)?'Penalty':'Play',o:m?outOf(m.c):'unknown',x:e.x,y:e.y,per:e.per})}
     else if(/^kick ?-?outs?$/i.test(c)){let j=raw.findIndex((o,k)=>!used.has(k)&&o.s>=e.s-1.5&&o.s-e.s<30&&/^(clean|break|won)\b|^out of play$/i.test(o.c.trim()));if(j>=0)used.add(j);const m=j>=0?raw[j]:null;
       let win='',how='unknown';if(m){const mc=m.c.trim();if(/^out of play/i.test(mc))how='out';else{how=/^clean/i.test(mc)?'clean':/^won/i.test(mc)?'unknown':'break';win=m.tm||mc.replace(/^(clean|break|won)\s+/i,'')}}
       ev.push({k:'ko',t:e.s,tm:e.tm,win,how,pl:m?m.pl:'',x:m?m.x:null,y:m?m.y:null,per:e.per})}});
@@ -935,7 +936,7 @@ function shotCard(shots,title,who,rag){
   const sc=s=>PTS[s.o]||0,tot=shots.reduce((a,s)=>a+sc(s),0),scored=shots.filter(s=>sc(s)).length;
   const zones=['Inside 20m','20m to arc','Outside arc'],sides=['Left','Centre','Right'];
   const cell=(z,sd)=>{const l=shots.filter(s=>s.pos&&bandOf(s.pos)===z&&sideOf(s.pos.Y)===sd);return[l.filter(s=>sc(s)).length,l.length,l.reduce((a,s)=>a+sc(s),0)]};
-  const src=['Play','Free','45','Mark','Penalty'].map(k=>{const l=shots.filter(s=>s.src===k);return[k==='Play'?'From play':k==='Free'?'From frees':k,l.filter(s=>sc(s)).length+'/'+l.length,l.length,pct(l.filter(s=>sc(s)).length,l.length)]}).filter(r=>r[2]);
+  const src=['Play','Free','45','65','Mark','Penalty'].map(k=>{const l=shots.filter(s=>s.src===k);return[k==='Play'?'From play':k==='Free'?'From frees':k==='45'||k==='65'?'From '+k+'s':k,l.filter(s=>sc(s)).length+'/'+l.length,l.length,pct(l.filter(s=>sc(s)).length,l.length)]}).filter(r=>r[2]);
   const outs=Object.keys(OUTL).map(o=>[OUTL[o],shots.filter(s=>s.o===o).length]).filter(r=>r[1]);
   return `<div class="card"><h3 style="font-size:24px">${title}</h3><p class="small muted" style="margin:2px 0 8px">${shots.length} shots · ${scored} scores worth ${tot} points · <b class="${rag?RAG(pctN(scored,shots.length)):''}">${pct(scored,shots.length)}</b> conversion. ${who}</p>
    ${pitchHalf(shots.map(shotDot).join(''),title)}
@@ -1103,6 +1104,8 @@ function qsGo(){const q=S.qsv||{},one=!!S.qsOne,set=realClub(),t=v=>String(v||''
 const liveDoc=fid=>T.matches.find(m=>m.live&&m.fid===fid);
 const LEV={point:['Point','shot'],two:['2-pointer','shot'],goal:['Goal','shot'],wide:['Wide','shot'],short:['Short / saved','shot'],tow:['Turnover won','tow'],tol:['Turnover lost','tol'],fc:['Foul (free conceded)','fc'],kow:['Kickout won','ko'],kol:['Kickout lost','ko'],e45:['45 entry','e45'],yc:['Yellow card','yc'],rc:['Red card','rc']}
 const NOPLACE=['att','yc','rc'];
+/* scores from a placed ball other than a free: a 45 in football and ladies football, a 65 in hurling and camogie */
+const PBK=()=>isStick()?'65':'45';const isPB=e=>e.src==='45'||e.src==='65';const srcTag=e=>e.src==='Free'?' (free)':isPB(e)?' ('+e.src+')':'';
 const ELAB={tow:'Turnover won',tol:'Turnover lost',fc:'Foul (free conceded)',e45:'45 entry',yc:'Yellow card',rc:'Red card',ue:'Unforced error'};;
 function clockSecs(m){const c=m.clock||{};return Math.floor((c.base||0)+(c.run&&c.at?(Date.now()-c.at)/1000:0))}
 function liveScore(m){const u=m.teams[0].name,o=m.teams[1].name;return[mScore(m,u),mScore(m,o)]}
@@ -1121,7 +1124,7 @@ V.live=()=>{
     :Array.from({length:15},(_,i)=>`<button class="pchip ${S.lpl==='#'+(i+1)?'on':''}${disc['#'+(i+1)]&&disc['#'+(i+1)].card==='r'?' off':''}" data-a="lpl" data-id="#${i+1}">${i+1}${badge('#'+(i+1))}</button>`).join('');
   const last=[...m.ev].filter(e=>isMine(m,e)).sort((x,y)=>(x.at||0)-(y.at||0)).reverse().find(e=>e.x==null&&!NOPLACE.includes(e.k));
   const dots=m.ev.filter(e=>e.x!=null).map(e=>{const us=e.tm===usN,col=e.k==='shot'?(PTS[e.o]?(us?'#1fd17a':'#ff5a5a'):'#ffd23f'):e.k==='ko'?'#6aa5ff':e.k==='e45'?'#c58cff':'#fff';return `<circle cx="${e.x}" cy="${e.y}" r="${e.k==='shot'?1.7:1.3}" fill="${col}" stroke="#0b2a17" stroke-width=".35"${e.k==='shot'&&!PTS[e.o]?' fill-opacity=".85"':''}/>`}).join('');
-  const lab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+(e.src==='Free'?' (free)':''):e.k==='ko'?'Kickout '+(e.win===e.tm?'won':'lost'):ELAB[e.k]||e.k;
+  const lab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?'Kickout '+(e.win===e.tm?'won':'lost'):ELAB[e.k]||e.k;
   const ask=askWhere(),plName=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):((P(S.lpl)||{}).name||'')):'';
   const hint=e=>e.k==='shot'?'Tap where the shot was taken.':e.k==='ko'?'Tap where the kickout landed.':'Tap where it happened.';
   const sheet=S.lplace&&last?`<div class="lsheet" role="dialog" aria-modal="true" aria-label="Place on the pitch"><div class="lsheet-in">
@@ -1141,7 +1144,7 @@ V.live=()=>{
     <div class="lsec">Player <span class="muted">(optional, tap before the action)</span>${isOneoff(m)?` <button class="lnkb" data-a="editFix" data-id="${esc(f.id)}">Edit teams and players</button>`:''}</div><div class="pchips">${chips}</div>
     <div class="lsec">Shots ${tip('shots')}</div>
     <div class="lgrid">${codeShots().map(k=>`<button class="lbtn ${PTS[k]?'sc':'ms'}" data-a="lev" data-id="${k}">${LEV[k][0]}</button>`).join('')}
-     <button class="lbtn tog ${S.lfree?'on':''}" data-a="lfree" aria-pressed="${!!S.lfree}">${S.lfree?'✓ ':''}From a free</button></div>
+     <button class="lbtn tog ${S.lfree?'on':''}" data-a="lfree" aria-pressed="${!!S.lfree}">${S.lfree?'✓ ':''}From a free</button><button class="lbtn tog ${S.l45?'on':''}" data-a="l45" aria-pressed="${!!S.l45}">${S.l45?'✓ ':''}From a ${PBK()}</button></div>
     <div class="lsec">Kickouts, turnovers &amp; attacks ${tip('kto')}</div>
     <div class="lgrid">${['kow','kol','tow','tol','e45'].filter(k=>!(k==='tol'&&dual&&mySide!=='both')).map(k=>`<button class="lbtn${k==='e45'?' e45':''}" data-a="lev" data-id="${k}">${k.startsWith('ko')?esc(tm)+' kickout '+(k==='kow'?'won':'lost'):LEV[k][0]}</button>`).join('')}</div>
     <div class="lsec">Discipline</div>
@@ -1252,7 +1255,7 @@ function liveSave(m,all){if(m.mode!=='dual'){saveLater('matches',m);return}
 
 /* ---------- XML export (for XML-supported software) ---------- */
 const XOUT={goal:'Goal',two:'2-pointer',point:'Point',wide:'Wide',saved:'Saved',short:'Short',blocked:'Blocked',post:'Post','45':'45'};
-const XSRC={Play:'From play',Free:'From free','45':'From 45',Mark:'From mark',Penalty:'Penalty'};
+const XSRC={Play:'From play',Free:'From free','45':'From 45','65':'From 65',Mark:'From mark',Penalty:'Penalty'};
 const xe=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&apos;'}[c]));
 function matchXML(m){
   const ev=(m.ev||[]).filter(e=>e.k!=='att'||true);let id=0;const out=[];
@@ -1296,18 +1299,20 @@ function sumSide(ev,n,other,usN){
   const sh=ev.filter(e=>e.k==='shot'&&e.tm===n),sc=sh.filter(e=>PTS[e.o]);
   const g=sc.filter(e=>e.o==='goal').length,p=sc.reduce((a,e)=>a+(e.o==='point'?1:e.o==='two'?2:0),0);
   const ko=ev.filter(e=>e.k==='ko'&&e.tm===n),oko=ev.filter(e=>e.k==='ko'&&e.tm===other);
-  const free=sc.filter(e=>e.src==='Free'),fp=free.reduce((a,e)=>a+PTS[e.o],0);
-  return{freeTxt:gpEv(free),name:n,us:n===usN,g,p,t:g*3+p,txt:g+'-'+p,shots:sh.length,scores:sc.length,wide:sh.filter(e=>e.o==='wide').length,short:sh.filter(e=>!PTS[e.o]&&e.o!=='wide').length,
+  const free=sc.filter(e=>e.src==='Free'),fp=free.reduce((a,e)=>a+PTS[e.o],0),pbl=sc.filter(isPB),pbp=pbl.reduce((a,e)=>a+PTS[e.o],0);
+  return{freeTxt:gpEv(free),pbTxt:gpEv(pbl),pbPts:pbp,name:n,us:n===usN,g,p,t:g*3+p,txt:g+'-'+p,shots:sh.length,scores:sc.length,wide:sh.filter(e=>e.o==='wide').length,short:sh.filter(e=>!PTS[e.o]&&e.o!=='wide').length,
     twos:sc.filter(e=>e.o==='two').length,conv:sh.length?Math.round(sc.length/sh.length*100):null,
-    pShots:sh.filter(e=>(e.src||'Play')==='Play').length,pScores:sc.filter(e=>(e.src||'Play')==='Play').length,pConv:(()=>{const a=sh.filter(e=>(e.src||'Play')==='Play'),b=a.filter(e=>PTS[e.o]);return a.length?Math.round(b.length/a.length*100):null})(),freePts:fp,playPts:g*3+p-fp,
+    pShots:sh.filter(e=>(e.src||'Play')==='Play').length,pScores:sc.filter(e=>(e.src||'Play')==='Play').length,pConv:(()=>{const a=sh.filter(e=>(e.src||'Play')==='Play'),b=a.filter(e=>PTS[e.o]);return a.length?Math.round(b.length/a.length*100):null})(),freePts:fp,playPts:g*3+p-fp-pbp,
     ko:ko.length,kow:ko.filter(e=>e.win===n).length,oko:oko.length,okow:oko.filter(e=>e.win===n).length,
     tow:ev.filter(e=>(e.k==='tow'&&e.tm===n)||(e.k==='tol'&&e.tm===other)).length,tol:ev.filter(e=>(e.k==='tol'&&e.tm===n)||(e.k==='tow'&&e.tm===other)).length,
     fc:ev.filter(e=>e.k==='fc'&&e.tm===n).length,e45:ev.filter(e=>e.k==='e45'&&e.tm===n).length,yc:ev.filter(e=>e.k==='yc'&&e.tm===n).length,rc:ev.filter(e=>e.k==='rc'&&e.tm===n).length,sh,sc}}
 function sumStats(m,pers){const usN=m.teams[0].name,them=m.teams[1].name,ev=m.ev.filter(e=>pers.includes(String(e.per||'1')));
   return{ev,us:sumSide(ev,usN,them,usN),them:sumSide(ev,them,usN,usN)}}
 const gpEv=l=>{let g=0,p=0;l.forEach(e=>{if(e.o==='goal')g++;else if(PTS[e.o])p+=PTS[e.o]});return g+'-'+p};
-function sumScorers(sc){const by={};sc.forEach(e=>{const k=e.pl||'Not named';const o=by[k]=by[k]||{n:k,g:0,p:0,f:0,t:0};if(e.o==='goal')o.g++;else o.p+=PTS[e.o];if(e.src==='Free')o.f++;o.t+=PTS[e.o]});
-  return Object.values(by).sort((a,b)=>b.t-a.t||b.g-a.g).map(o=>({...o,txt:o.g+'-'+o.p+(o.f?` (${o.f}f)`:'')}))}
+function sumScorers(sc){const by={};sc.forEach(e=>{const k=e.pl||'Not named';const o=by[k]=by[k]||{n:k,g:0,p:0,f:0,x:0,t:0};if(e.o==='goal')o.g++;else o.p+=PTS[e.o];if(e.src==='Free')o.f++;if(isPB(e))o.x++;o.t+=PTS[e.o]});
+  return Object.values(by).sort((a,b)=>b.t-a.t||b.g-a.g).map(o=>({...o,txt:o.g+'-'+o.p+pbNote(o)}))}
+/* scorer note in the usual style: 0-5 (3f, 1 '45') */
+function pbNote(o){const b=[o.f?o.f+'f':'',o.x?o.x+" '"+PBK()+"'":''].filter(Boolean);return b.length?' ('+b.join(', ')+')':''}
 function sumBlocks(ev,usN,per){const b=[[0,10],[10,20],[20,30],[30,999]].map(([a,z])=>{const inb=ev.filter(e=>String(e.per||'1')===per&&e.k==='shot'&&PTS[e.o]&&(e.t||0)/60>=a&&(e.t||0)/60<z);
   const U=inb.filter(e=>e.tm===usN),O=inb.filter(e=>e.tm!==usN);return{lab:z===999?a+'+':a+'–'+z,u:U.reduce((x,e)=>x+PTS[e.o],0),o:O.reduce((x,e)=>x+PTS[e.o],0),ut:gpEv(U),ot:gpEv(O)}});return b}
 function sumRuns(ev){const seq=ev.filter(e=>e.k==='shot'&&PTS[e.o]);let best={},cur=null,run=0,pts=0;
@@ -1386,7 +1391,7 @@ function sumHTML0(f,m,kind){
     <tr><th scope="row">From play: scored / taken</th><td>${U.pScores}/${U.pShots}</td><td>${O.pScores}/${O.pShots}</td></tr>
     <tr><th scope="row">Conversion from play</th><td class="${RAG(U.pConv)} rb">${U.pConv==null?'—':U.pConv+'%'}</td><td class="${(O.pConv??-1)>(U.pConv??-1)?'bt':''}">${O.pConv==null?'—':O.pConv+'%'}</td></tr>
     ${row('Wides',U.wide,O.wide,0)}${row('Short / saved',U.short,O.short,0)}${row('2-pointers',U.twos,O.twos,1)}
-    ${row('Points from play',U.playPts,O.playPts,1)}${row('Points from frees',U.freePts,O.freePts,1)}
+    ${row('Points from play',U.playPts,O.playPts,1)}${row('Points from frees',U.freePts,O.freePts,1)}${U.pbPts||O.pbPts?row('Points from '+PBK()+'s',U.pbPts,O.pbPts,1):''}
     <tr><th scope="row">Own kickouts won</th><td class="${RAG(pctN(U.kow,U.ko))} rb">${kopc(U.kow,U.ko)}</td><td>${kopc(O.kow,O.ko)}</td></tr>
     ${row('45 entries',U.e45,O.e45,1)}<tr><th scope="row">Scores per 45 entry</th><td>${U.e45?Math.round(U.scores/U.e45*100)+'%':'—'}</td><td>${O.e45?Math.round(O.scores/O.e45*100)+'%':'—'}</td></tr>${row('Turnovers won',U.tow,O.tow,1)}${row('Turnovers lost',U.tol,O.tol,0)}${row('Fouls (frees conceded)',U.fc,O.fc,0)}${row('Yellow cards',U.yc,O.yc,0)}${(()=>{const so=n=>Object.values(discOf({ev:s.ev},n)).filter(o=>o.card==='r').length;return row('Sent off (red or 2nd yellow)',so(usN),so(them),0)})()}</tbody></table>`;
   const scl=(X,lab)=>{const l=sumScorers(X.sc);return `<div><div class="small muted" style="margin-bottom:2px">${esc(lab)}</div>${l.length?l.map(o=>`<div class="srow"><span>${esc(o.n)}</span><b>${esc(o.txt)}</b></div>`).join(''):'<div class="small muted">No scores</div>'}</div>`};
@@ -1560,13 +1565,14 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  lsum:k=>{S.lsum=k;S.lsumTxt=0;S.lsumCopied=0;render();const o=$('.lsum');if(o)o.scrollTop=0},lsumX:()=>{S.lsum='';S.lsumTxt=0;render()},
  lsumCopy:async()=>{const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;try{await navigator.clipboard.writeText(sumText(f,m,S.lsum));S.lsumCopied=1}catch(e){S.lsumTxt=1}render()},
  lpl:id=>{S.lpl=S.lpl===id?'':id;render()},
- lfree:()=>{S.lfree=!S.lfree;render()},
+ lfree:()=>{S.lfree=!S.lfree;if(S.lfree)S.l45=false;render()},
+ l45:()=>{S.l45=!S.l45;if(S.l45)S.lfree=false;render()},
  lev:k=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),usN=m.teams[0].name,them=m.teams[1].name,ms=tagSide(m),tm=((m.mode==='dual'&&ms&&ms!=='both')?ms:(S.lt||'us'))==='us'?usN:them,c=m.clock||{};
    const pl=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):(P(S.lpl)||{}).name||''):'',base={t:clockSecs(m),per:String(c.half||1),tm,pl,x:null,y:null,at:Date.now()};let e;
-   if(LEV[k][1]==='shot')e={...base,k:'shot',o:k==='short'?'short':k,src:S.lfree?'Free':'Play'};
+   if(LEV[k][1]==='shot')e={...base,k:'shot',o:k==='short'?'short':k,src:S.lfree?'Free':S.l45?PBK():'Play'};
    else if(k==='kow'||k==='kol')e={...base,k:'ko',win:k==='kow'?tm:(tm===usN?them:usN),how:'unknown'};else e={...base,k};
-   m.ev.push(e);S.lpl='';S.lfree=false;S.lplace=askWhere()&&!NOPLACE.includes(e.k);
-   const lb=e.k==='shot'?(OUTL[e.o]||'Shot')+(e.src==='Free'?' (free)':''):e.k==='ko'?'Kickout '+(e.win===e.tm?'won':'lost'):LEV[k][0];
+   m.ev.push(e);S.lpl='';S.lfree=false;S.l45=false;S.lplace=askWhere()&&!NOPLACE.includes(e.k);
+   const lb=e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?'Kickout '+(e.win===e.tm?'won':'lost'):LEV[k][0];
    const at=Date.now(),dd=pl&&discOf(m,tm)[pl],xtra=k==='yc'&&dd&&dd.y>=2?' — 2nd yellow: sent off':k==='fc'&&dd&&dd.f>=3?` — ${dd.f} fouls`:'';S.ltoast={txt:lb+' · '+tm+(pl?' · '+pl:'')+xtra,at};try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
    if(xGet('autoSw')!=='0'&&(m.mode!=='dual'||ms==='both')&&((e.k==='shot'&&['point','two','goal','wide'].includes(e.o))||k==='kol'||k==='tol'||k==='fc')){S.lt=(S.lt||'us')==='us'?'them':'us';S.lsw=at;S.ltoast.txt+=' → now tagging '+(S.lt==='us'?usN:them)}
    setTimeout(()=>{if(S.ltoast&&S.ltoast.at===at){S.ltoast=null;if(view()==='live')render()}},4000);liveSave(m)},

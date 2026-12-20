@@ -247,7 +247,7 @@ for k in [",ics:()=>icsGo()", ",seasonGo:()=>seasonGo(),seasonNo:()=>{S.seasonAr
         raise SystemExit('A first line: missing ' + k)
     first = first.replace(k, '')
 first = first.replace("vHelp:()=>view()==='live'?vHelpLive():vHelp(),", "vHelp:()=>vHelpLive(),")
-KEEP = set('''close closeM addPlayer editPlayer addFix editFix sample ateam liveStart lside lsum lsumCopy lpl lfree lev lrstClock lrstScore lrstGo lrestore lmySide lmode
+KEEP = set('''close closeM addPlayer editPlayer addFix editFix sample ateam liveStart lside lsum lsumCopy lpl lfree l45 lev lrstClock lrstScore lrstGo lrestore lmySide lmode
  cfSave cfReset cfClear cfBg lskip pheat xmlOut lask lundo ldel lclock lhalf lfinish bOk bPaste addRes editRes delRes addVid editVid delVid vidEvents vf vteam noAflash skipImp addTeam editMatch delMatch clearSample'''.split())
 entries, cur = [], None
 for line in rest.split('\n'):
