@@ -362,6 +362,7 @@ async function init(){
 async function teamLoad(id){const j=await kvGet('data:'+id)||{};COLS.forEach(c=>T[c]=Array.isArray(j[c])?j[c]:[]);T.mraw=null;T.matches=mergeM(T.matches)}
 const tLabel=t=>[t.name,t.team].filter(Boolean).join(' ')||'New team (not set up yet)';
 const curTeam=()=>TEAMS.list.find(t=>t.id===TEAMS.cur)||{};
+const teamInUse=()=>CLUB.set||T.players.length>0||T.fixtures.length>0||T.matches.length>0;
 async function teamSwitch(id,to){if(!TEAMS.list.some(t=>t.id===id))return;if(id!==TEAMS.cur){flushPending();try{if(S.voice)vStop()}catch(e){}await kvQ;
     TEAMS.cur=id;await kvSet('teams',TEAMS);await teamLoad(id);
     Object.assign(S,{liveF:null,lpl:'',lsum:'',lplace:false,ltoast:null,lsnap:null,ateam:'own',svSel:{},q:'',cf:null,cflash:'',bimp:null,bflash:'',aflash:'',xflash:'',svflash:'',sqflash:'',imp:[],lt:'us',vv:null});closeM()}
@@ -1445,12 +1446,12 @@ function readBackup(txt,name){let o;try{o=JSON.parse(txt)}catch(e){throw new Err
     if(!teams.length||!n)throw new Error('That backup has no records in it.');
     return{multi:true,teams,n,name:name||'Pasted backup',exported:o.exported||''}}
   if(!o||typeof o!=='object'||!o.data||typeof o.data!=='object')throw new Error('That file isn’t a backup from this app.');
-  const fromSV=o.app==='sidelineview';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app or from Sideline View.');
+  const SVAPPS={sidelineview:'Sideline View',aghada:'Aghada',corkminor:'Cork Minor',dingle:'Daingean Uí Chúis',youghal:'Youghal'},fromSV=!!SVAPPS[o.app],fromName=SVAPPS[o.app]||'';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app, from Sideline View or from a club’s own Sideline View app.');
   const docs={},counts={};let n=0;
   COLS.forEach(c=>{const v=fromSV&&!SVKEEP.includes(c)?[]:Array.isArray(o.data[c])?o.data[c].filter(x=>x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.id==='string'&&x.id&&x.id.length<200&&!/[\/]/.test(x.id)):[];docs[c]=v;counts[c]=v.length;n+=v.length});
   if(!n)throw new Error('That backup has no records in it.');
-  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV}}
-function bkLoad(txt,name){try{S.bimp=readBackup(txt,name);S.bflash=''}catch(e){S.bimp=null;S.bflash=e.message}render()}
+  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV,fromName}}
+function bkLoad(txt,name){try{S.bimp=readBackup(txt,name);S.bflash=''}catch(e){S.bimp=null;S.bflash=e.message}render();setTimeout(()=>{const el=S.bflash?document.querySelector('main .banner [data-a=bOk]'):document.querySelector('[data-a=bGo]');if(el)el.closest('.banner,.card').scrollIntoView({behavior:'smooth',block:'center'})},30)}
 async function doImport(){const b=S.bimp;if(!b||readOnly)return;S.bimp=null;S.bbusy=1;render();let n=0,added=0;
   if(b.multi){flushPending();await kvQ;
     for(const tb of b.teams){const id=tb.meta.id;let t=TEAMS.list.find(x=>x.id===id);if(!t){t={id,name:'',team:'',c1:'#0a6a38',created:Date.now()};TEAMS.list.push(t);added++}
@@ -1458,8 +1459,10 @@ async function doImport(){const b=S.bimp;if(!b||readOnly)return;S.bimp=null;S.bb
       else{const cur=await kvGet('data:'+id)||{};for(const c of COLS){const arr=Array.isArray(cur[c])?cur[c]:[];for(const d of tb.docs[c]){const i=arr.findIndex(x=>x.id===d.id);if(i>=0){if(JSON.stringify(arr[i])===JSON.stringify(d))continue;arr[i]=d}else arr.push(d);n++}cur[c]=arr}
         await kvSet('data:'+id,cur);teamStats(t,cur)}}
     await kvSet('teams',TEAMS)}
+  else if(b.fromSV&&teamInUse()){flushPending();await kvQ;const id=uid(),d={};COLS.forEach(c=>d[c]=b.docs[c]);const t={id,name:'',team:'',c1:'#0a6a38',created:Date.now()};teamStats(t,d);TEAMS.list.push(t);
+    await kvSet('data:'+id,d);await kvSet('teams',TEAMS);S.bbusy=0;await teamSwitch(id,'data');S.bflash=`Made a new team, ${tLabel(t)}, with ${b.counts.players} player${b.counts.players===1?'':'s'} and ${b.counts.fixtures} fixture${b.counts.fixtures===1?'':'s'}. You’re now on that team.`;render();return}
   else for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}
-  S.bbusy=0;S.bflash=n?`Imported ${n} record${n===1?'':'s'}${added?`, including ${added} new team${added===1?'':'s'}`:''}.`:'Nothing to import: everything in that file is already here.';render()}
+  S.bbusy=0;setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30);S.bflash=n?`Imported ${n} record${n===1?'':'s'}${added?`, including ${added} new team${added===1?'':'s'}`:''}.`:'Nothing to import: everything in that file is already here.';render()}
 const bflash=()=>S.bflash?`<div class="banner"><span>${esc(S.bflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="bOk">OK</button></div>`:'';
 V.teams=()=>{const list=[...TEAMS.list].sort((a,b)=>(a.id===TEAMS.cur?-1:b.id===TEAMS.cur?1:0)||tLabel(a).localeCompare(tLabel(b)));
   return `${S.tflash?`<div class="banner"><span>${esc(S.tflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="tOk">OK</button></div>`:''}<div class="head"><h2>Teams · ${TEAMS.list.length}</h2><span class="sp"></span><button class="btn" data-a="teamAdd">Add a team</button></div>
@@ -1499,8 +1502,8 @@ async function svSend(ids){const p=svPack(ids);if(!p.matches.length){S.svflash='
 V.data=()=>{const cnt=COLS.reduce((a,c)=>a+T[c].length,0),b=S.bimp,sel=S.svSel||(S.svSel={});
   const lv=T.matches.filter(m=>m.live&&!m.oneoff&&(m.ev||[]).length).sort((a,c)=>(c.date||'').localeCompare(a.date||'')),nSel=lv.filter(m=>sel[m.id]).length;
   const imp=S.bbusy?'<p>Importing…</p>':b?`<p><b>${esc(b.name)}</b>${b.exported?` <span class="small muted">· exported ${esc(fDY(b.exported.slice(0,10)))}</span>`:''}</p>
-     ${b.fromSV?'<p class="small">This is a Sideline View backup. Only its squad, fixtures, opposition teams and club settings come in.</p>':''}
-     ${b.multi?`<div class="bkc">${b.teams.map(t=>`<span><b>${esc(tLabel(t.meta))}</b> ${t.live} game${t.live===1?'':'s'}${TEAMS.list.some(x=>x.id===t.meta.id)?'':' (new)'}</span>`).join('')}</div>`:`<div class="bkc">${COLS.filter(c=>b.counts[c]).map(c=>`<span><b>${b.counts[c]}</b> ${esc(BLAB[c])}</span>`).join('')}</div>`}${b.multi?'':`<p class="small">This goes into the current team, <b>${esc(tLabel(curTeam()))}</b>.</p>`}
+     ${b.fromSV?`<p class="small">This is a ${esc(b.fromName)} backup. Its squad, fixtures, opposition teams and club settings come in${teamInUse()?', as a new team on this phone':''}.</p>`:''}
+     ${b.multi?`<div class="bkc">${b.teams.map(t=>`<span><b>${esc(tLabel(t.meta))}</b> ${t.live} game${t.live===1?'':'s'}${TEAMS.list.some(x=>x.id===t.meta.id)?'':' (new)'}</span>`).join('')}</div>`:`<div class="bkc">${COLS.filter(c=>b.counts[c]).map(c=>`<span><b>${b.counts[c]}</b> ${esc(BLAB[c])}</span>`).join('')}</div>`}${b.multi||(b.fromSV&&teamInUse())?'':`<p class="small">This goes into the current team, <b>${esc(tLabel(curTeam()))}</b>.</p>`}
      <p class="small muted">Records already here with the same ID are replaced by the file’s version. Nothing is deleted.</p>
      <div class="acts"><button class="btn" data-a="bGo">Import ${b.n} record${b.n===1?'':'s'}</button><button class="btn ghost" data-a="bCancel">Cancel</button></div>`
     :`<p class="muted">Restore a backup from this app. A Sideline View backup works too: it brings in your squad, fixtures and club settings, so you don’t have to type them again.</p>

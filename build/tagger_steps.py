@@ -165,9 +165,9 @@ rep("const APPKEY='sidelineview',APPNAMES={aghada:'Aghada',corkminor:'Cork Minor
 rep("const BLAB={players:'Players',sessions:'Sessions',injuries:'Injuries',tests:'S&C tests',fixtures:'Fixtures',boards:'Shared plays',matches:'XML matches',oppteams:'Opposition teams',videos:'Videos',results:'Results',selections:'Team selections',plans:'Session plans',drills:'Drills',minutes:'Minutes logs',settings:'Club settings'};",
     "const BLAB={players:'Players',fixtures:'Matches',matches:'Tagged and imported games',oppteams:'Opposition teams',videos:'Videos',results:'Results',settings:'Club settings'};")
 cut("  const OWNID={aghada:'aghada'", "  const docs={},counts={};let n=0;",
-    "  const fromSV=o.app==='sidelineview';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app or from Sideline View.');\n")
+    "  const SVAPPS={sidelineview:'Sideline View',aghada:'Aghada',corkminor:'Cork Minor',dingle:'Daingean Uí Chúis',youghal:'Youghal'},fromSV=!!SVAPPS[o.app],fromName=SVAPPS[o.app]||'';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app, from Sideline View or from a club’s own Sideline View app.');\n")
 rep("  COLS.forEach(c=>{const v=Array.isArray(o.data[c])", "  COLS.forEach(c=>{const v=fromSV&&!SVKEEP.includes(c)?[]:Array.isArray(o.data[c])")
-rep("  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||''}}", "  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV}}")
+rep("  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||''}}", "  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV,fromName}}")
 cut('V.data=()=>{', 'const VIEWS=', r'''/* ---------- install on the phone ---------- */
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{render()}catch(x){}});

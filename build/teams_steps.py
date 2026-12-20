@@ -124,3 +124,15 @@ rep("function backupObj(){const data={};COLS.forEach(c=>data[c]=JSON.parse(JSON.
 rep("cfSave:()=>{const f=S.cf;if(!f)return;", "cfSave:()=>{const f=S.cf;if(!f)return;S.cfFirst=!CLUB.set;")
 rep("const first=!CLUB.set;S.cf=null;S.cflash=first?'':'Club settings saved.';if(first)location.hash='#live';render()},",
     "const first=S.cfFirst;S.cf=null;S.cflash=first?'':'Club settings saved.';if(first&&location.hash!=='#live')location.hash='#live';render()},")
+
+# backups from Sideline View or a club's own app (Cork Minor, Aghada, ...) become a new team when this one is in use
+rep("const curTeam=()=>TEAMS.list.find(t=>t.id===TEAMS.cur)||{};", "const curTeam=()=>TEAMS.list.find(t=>t.id===TEAMS.cur)||{};\nconst teamInUse=()=>CLUB.set||T.players.length>0||T.fixtures.length>0||T.matches.length>0;")
+rep("${b.fromSV?'<p class=\"small\">This is a Sideline View backup. Only its squad, fixtures, opposition teams and club settings come in.</p>':''}",
+    "${b.fromSV?`<p class=\"small\">This is a ${esc(b.fromName)} backup. Its squad, fixtures, opposition teams and club settings come in${teamInUse()?', as a new team on this phone':''}.</p>`:''}")
+rep("${b.multi?'':`<p class=\"small\">This goes into the current team, <b>${esc(tLabel(curTeam()))}</b>.</p>`}", "${b.multi||(b.fromSV&&teamInUse())?'':`<p class=\"small\">This goes into the current team, <b>${esc(tLabel(curTeam()))}</b>.</p>`}")
+rep("  else for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}\n  S.bbusy=0;",
+    "  else if(b.fromSV&&teamInUse()){flushPending();await kvQ;const id=uid(),d={};COLS.forEach(c=>d[c]=b.docs[c]);const t={id,name:'',team:'',c1:'#0a6a38',created:Date.now()};teamStats(t,d);TEAMS.list.push(t);\n    await kvSet('data:'+id,d);await kvSet('teams',TEAMS);S.bbusy=0;await teamSwitch(id,'data');S.bflash=`Made a new team, ${tLabel(t)}, with ${b.counts.players} player${b.counts.players===1?'':'s'} and ${b.counts.fixtures} fixture${b.counts.fixtures===1?'':'s'}. You’re now on that team.`;render();return}\n  else for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}\n  S.bbusy=0;")
+# show the result where the person is looking
+rep("function bkLoad(txt,name){try{S.bimp=readBackup(txt,name);S.bflash=''}catch(e){S.bimp=null;S.bflash=e.message}render()}",
+    "function bkLoad(txt,name){try{S.bimp=readBackup(txt,name);S.bflash=''}catch(e){S.bimp=null;S.bflash=e.message}render();setTimeout(()=>{const el=S.bflash?document.querySelector('main .banner [data-a=bOk]'):document.querySelector('[data-a=bGo]');if(el)el.closest('.banner,.card').scrollIntoView({behavior:'smooth',block:'center'})},30)}")
+rep("S.bbusy=0;S.bflash=n?`Imported ${n} record${n===1?'':'s'}${added?", "S.bbusy=0;setTimeout(()=>window.scrollTo({top:0,behavior:'smooth'}),30);S.bflash=n?`Imported ${n} record${n===1?'':'s'}${added?")
