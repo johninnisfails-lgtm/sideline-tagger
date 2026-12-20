@@ -349,8 +349,8 @@ function resOf(f){if(f.fg===''||f.fg==null||f.ag===''||f.ag==null)return null;co
 
 /* ---------- views ---------- */
 const V={};
-function sampleBanner(){const any=COLS.some(c=>T[c].some(x=>x.sample));return any?`<div class="banner"><b>Sample squad loaded</b><span class="muted">Names, injuries and results are made up so you can try things out.</span><span style="flex:1"></span><button class="btn ghost" data-a="clearSample">Clear sample data</button></div>`:''}
-function noteBanner(){return S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:''}
+function sampleBanner(){const any=COLS.some(c=>T[c].some(x=>x.sample));return any?`<div class="banner"><b>Sample squad loaded</b><span class="muted">Names and results are made up so you can try things out.</span><span style="flex:1"></span><button class="btn ghost" data-a="clearSample">Clear sample data</button></div>`:''}
+function noteBanner(){return (S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:'')+(['live','fixtures'].includes(view())?installCard():'')}
 function emptySquad(){return `<div class="head"><h2>Squad</h2></div><div class="card empty"><h3 style="font-size:28px;color:var(--ink)">No players yet</h3><p>A squad is optional. Without one you tap squad numbers. Add your players and their numbers and surnames show on the tag buttons, so summaries, maps and Sideline View show who did what.</p><button class="btn" data-a="addPlayer">Add player</button><button class="btn ghost" data-a="sqImport">Import from a spreadsheet</button></div>`}
 
 V.squad=()=>{
@@ -529,7 +529,7 @@ function fbHref(){const page=(document.querySelector('#nav a.on span')||{}).text
   const body=`${msg}\n\n—\nTeam: ${OWN()[1]||''}\nPage: ${page}\nApp: ${location.host||'Claude'}\nDevice: ${navigator.userAgent}`;
   return 'mailto:info@sidelineview.ie?subject='+encodeURIComponent('Sideline View Tagger feedback'+(OWN()[1]?' · '+OWN()[1]:''))+'&body='+encodeURIComponent(body)}
 document.addEventListener('input',e=>{if(e.target.id==='fb_t'){const a=$('#fb_go');if(a)a.href=fbHref()}});
-const feedbackFoot=()=>`<div class="fbfoot"><button type="button" class="lnkb" data-a="feedback">Send feedback</button><span aria-hidden="true">·</span><a class="lnkb" href="https://sidelineview.ie" target="_blank" rel="noopener">Sideline View</a></div>`;
+const feedbackFoot=()=>`<div class="fbfoot"><button type="button" class="lnkb" data-a="feedback">Send feedback</button><span aria-hidden="true">·</span><a class="lnkb" href="https://sidelineview.ie" target="_blank" rel="noopener">Sideline View</a>${isStandalone()?'':'<span aria-hidden="true">·</span><button type="button" class="lnkb" data-a="install">Install on this phone</button>'}</div>`;
 /* ---------- live stats tally ---------- */
 function tallyEv(m,mode){const h=String((m.clock&&m.clock.half)||1),now=clockSecs(m);
   if(mode==='half')return m.ev.filter(e=>String(e.per||'1')===h);
@@ -985,6 +985,7 @@ async function readFiles(files){S.imp=[];const errs=[];
   if(errs.length){S.aflash=errs.map(esc).join('<br>');render()}
   if(S.imp.length)impModal()}
 
+
 /* ---------- analysis videos (YouTube links) ---------- */
 const ytId=u=>{try{const x=new URL(u);if(x.protocol!=='https:')return null;const h=x.hostname.replace(/^www\.|^m\./,'');if(h==='youtu.be')return x.pathname.slice(1).split('/')[0]||null;if(h==='youtube.com'){if(x.searchParams.get('v'))return x.searchParams.get('v');const mm=x.pathname.match(/^\/(live|shorts|embed)\/([^/?]+)/);return mm?mm[2]:null}}catch(e){}return null};
 const safeUrl=u=>/^https:\/\//i.test(u||'')?u:'';
@@ -1381,6 +1382,20 @@ async function doImport(){const b=S.bimp;if(!b||readOnly)return;S.bimp=null;S.bb
   for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}
   S.bbusy=0;S.bflash=n?`Imported ${n} record${n===1?'':'s'}.`:'Nothing to import: everything in that file is already here.';render()}
 const bflash=()=>S.bflash?`<div class="banner"><span>${esc(S.bflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="bOk">OK</button></div>`:'';
+/* ---------- install on the phone ---------- */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{render()}catch(x){}});
+addEventListener('appinstalled',()=>{instEv=null;xSet('installed','1');try{render()}catch(x){}});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installCard(){if(isStandalone()||xGet('installHide')==='1'||xGet('installed')==='1')return'';
+  return `<div class="banner"><span><b>Install the tagger on this phone.</b> It opens from your home screen like an app and works with no signal.</span><span class="sp" style="flex:1"></span><button class="btn" data-a="install">Install</button><button class="btn ghost" data-a="installHide">Not now</button></div>`}
+async function installGo(){if(instEv){const ev=instEv;instEv=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted')xSet('installed','1')}catch(e){}render();return}
+  const ios=isIOS(),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+  const steps=ios?(safari?['Tap the <b>Share</b> button in Safari: the square with an arrow pointing up.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The tagger’s icon appears on your home screen.']
+     :['On iPhone the tagger installs from <b>Safari</b>. Open <b>tagger.sidelineview.ie</b> in Safari.','Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.','Tap <b>Add</b>. The tagger’s icon appears on your home screen.'])
+   :['Open your browser’s menu: <b>⋮</b> at the top right in Chrome.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Tap <b>Install</b>. The tagger’s icon appears on your home screen.'];
+  $('#mdl').innerHTML=`<div class="mod tipm"><h3>Install the tagger</h3><ol style="padding-left:22px;margin:0 0 12px">${steps.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ol><p class="small muted">Then open it from your home screen. It works offline, and your tags stay on this phone.</p><div class="acts"><span class="sp"></span><button type="button" class="btn" data-a="closeM">Got it</button></div></div>`;$('#mdl').classList.add('show')}
 /* ---------- send games to Sideline View ---------- */
 function svPack(ids){const ms=T.matches.filter(m=>m.live&&ids.includes(m.id)&&(m.ev||[]).length),fx=ms.map(m=>T.fixtures.find(f=>f.id===m.fid)).filter(Boolean);
   return{app:APPKEY,kind:'games',format:1,exported:new Date().toISOString(),from:{club:CLUB.name,team:CLUB.team,short:CLUB.short,code:CODE()},matches:JSON.parse(JSON.stringify(ms)).map(m=>{delete m.sentAt;return m}),fixtures:JSON.parse(JSON.stringify(fx))}}
@@ -1526,7 +1541,9 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  svSend:id=>svSend([id]),
  svSendSel:()=>{const sel=S.svSel||{};svSend(Object.keys(sel).filter(k=>sel[k]))},
  svAll:()=>{const lv=T.matches.filter(m=>m.live&&(m.ev||[]).length),all=lv.every(m=>(S.svSel||{})[m.id]);S.svSel={};if(!all)lv.forEach(m=>S.svSel[m.id]=true);render()},
- svOk:()=>{S.svflash='';render()}
+ svOk:()=>{S.svflash='';render()},
+ install:()=>installGo(),
+ installHide:()=>{xSet('installHide','1');render()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a;if(A[a])A[a](a==='clearSample'?b:b.dataset.id,b)});
 document.addEventListener('input',e=>{const ti=e.target;
