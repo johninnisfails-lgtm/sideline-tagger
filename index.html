@@ -1665,7 +1665,7 @@ async function loadSample(){
   let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const t=today();
   const posOf=n=>n===1||n===16?POS[0]:n<=4?POS[1]:n<=7?POS[2]:n<=9?POS[3]:n<=12?POS[4]:n<=15?POS[5]:POS[1+Math.floor(r()*5)];
   const pl=F.map((f,i)=>({id:'s_p'+i,sample:true,name:f+' '+L[(i*7)%26],num:i+1,pos:posOf(i+1),dob:(1995+Math.floor(r()*12))+'-'+pad(1+Math.floor(r()*12))+'-'+pad(1+Math.floor(r()*28)),phone:'087 '+Math.floor(100+r()*899)+' '+Math.floor(1000+r()*8999),ht:Math.round(172+r()*20),wt:Math.round(72+r()*18),foot:r()<.75?'Right':'Left',since:String(2014+Math.floor(r()*12))}));
-  const fx=[{opp:'Kiskeam',date:addD(t,-60),comp:'Championship',ha:'Neutral',venue:'Mallow',fg:1,fp:13,ag:0,ap:14},{opp:'Ilen Rovers',date:addD(t,-74),comp:'Championship',ha:'Neutral',venue:'Brinny',fg:0,fp:11,ag:1,ap:12},
+  const fx=[{opp:'Drumahane',date:addD(t,-60),comp:'Championship',ha:'Neutral',venue:'Mallow',fg:1,fp:13,ag:0,ap:14},{opp:'Ilen Rovers',date:addD(t,-74),comp:'Championship',ha:'Neutral',venue:'Brinny',fg:0,fp:11,ag:1,ap:12},
    {opp:'Glenfinn',date:addD(t,40),time:'14:00',comp:'Challenge',ha:'Home',venue:'Home'},{opp:'Bantry Blues',date:addD(t,68),time:'11:30',comp:'County League',ha:'Away',venue:'Bantry'},{opp:'Na Piarsaigh',date:addD(t,82),time:'11:30',comp:'County League',ha:'Home',venue:'Home'}].map((f,i)=>({id:'s_f'+i,sample:true,...f}));
   const all=[['players',pl],['fixtures',fx],...sampleExtra(pl,fx)];
   S.liveF='s_f0';
