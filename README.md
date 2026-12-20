@@ -1,0 +1,47 @@
+# Sideline View Tagger
+
+A standalone phone app for tagging GAA, LGFA and Camogie matches live. It's the live tagger from Sideline View, on its own: no sign-in, no team account, and it works with no signal at the pitch. Tagged games are sent to a team's Sideline View app as a file.
+
+## What's in it
+
+- **Live tagging**, by tapping or by **voice** (offline voice pack, about 41 MB, downloaded the first time voice is used)
+- Shots, 2-pointers, frees, kickouts/puck-outs, turnovers, 45 entries, fouls and cards, placed on the pitch or on the A–F / 1–10 grid
+- Live stats, momentum line, **half-time and full-time summaries**, PDF match report, WhatsApp summary
+- **Analysis** across games: shot maps, kickout maps, key players, opposition profiles, XML import and export, YouTube video links
+- Squad (optional; without it you tap squad numbers), matches and club branding
+- **Send to Sideline View**: share one or more games as a file (WhatsApp, email, AirDrop), or download it
+- Backup and restore. It can also read a Sideline View backup to bring in a squad, fixtures and club settings
+
+Everything is saved on the phone (localStorage). There's no server.
+
+## Hosting
+
+It's a static site. Put this folder in its own GitHub repository and connect it to Netlify, the same way as Sideline View (for example at `tagger.sidelineview.ie`). `netlify.toml` already sets the caching and security headers.
+
+It needs HTTPS for voice, offline use and installing to the home screen. Netlify provides that.
+
+## How games get into Sideline View
+
+1. In the tagger: **Send & backup → Send games to Sideline View**, or **Send to Sideline View** on a match or in the full-time summary.
+2. In Sideline View: **Analysis → Import from Tagger** and choose the file. A tagger file chosen on the Backup page is handled the same way.
+3. Each game is matched to a fixture by date and opponent, or added as a new fixture. Team names are changed to the Sideline View team's own names. Importing the same game again updates it.
+
+## Updating the tagger after Sideline View changes
+
+The tagger is built from Sideline View's `index.html`, so improvements to the live tagger carry across:
+
+```
+python3 build/build_tagger.py ../sideline-view/index.html index.html
+```
+
+Each step fails loudly if the piece of Sideline View it changes has moved, so you know what to fix in `build/tagger_steps.py`. After a rebuild, change `CACHE` in `sw.js` (for example `svtagger-v1` → `svtagger-v2`) so phones pick up the update.
+
+## Files
+
+| File | What it is |
+|---|---|
+| `index.html` | The app (built from Sideline View) |
+| `sw.js`, `manifest.webmanifest`, `icons/` | Offline use and installing on phones |
+| `voice/` | Offline voice recognition (Vosk) and its licences |
+| `build/` | The build script that makes `index.html` from Sideline View |
+| `netlify.toml`, `robots.txt` | Hosting settings |

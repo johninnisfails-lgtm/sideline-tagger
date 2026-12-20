@@ -1,0 +1,5 @@
+*backup*.json
+Tagged game*.json
+Tagged games*.json
+.DS_Store
+__pycache__/

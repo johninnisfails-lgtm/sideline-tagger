@@ -1,0 +1,9 @@
+On-device voice recognition used by the tactics board.
+
+vosk.js - vosk-browser 0.0.8 by Ciaran O'Reilly, Apache License 2.0
+  https://github.com/ccoreilly/vosk-browser
+en-small-0.15.tar.gz - vosk-model-small-en-us-0.15, Copyright 2020 Alpha Cephei Inc, Apache License 2.0
+  https://alphacephei.com/vosk/models
+
+Licensed under the Apache License, Version 2.0: http://www.apache.org/licenses/LICENSE-2.0
+Audio is processed on the device; nothing is sent to a server.
