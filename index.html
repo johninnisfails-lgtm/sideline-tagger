@@ -80,7 +80,7 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px}
 textarea{min-height:84px;resize:vertical}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.sync{display:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.sync{opacity:1}.top .crest{width:56px;height:56px}}
 </style>
 <header>
   <div class="top">
@@ -366,7 +366,7 @@ async function teamSwitch(id,to){if(!TEAMS.list.some(t=>t.id===id))return;if(id!
     TEAMS.cur=id;await kvSet('teams',TEAMS);await teamLoad(id);
     Object.assign(S,{liveF:null,lpl:'',lsum:'',lplace:false,ltoast:null,lsnap:null,ateam:'own',svSel:{},q:'',cf:null,cflash:'',bimp:null,bflash:'',aflash:'',xflash:'',svflash:'',sqflash:'',imp:[],lt:'us',vv:null});closeM()}
   if(location.hash==='#'+(to||'live'))render();else location.hash=to||'live'}
-async function teamAdd(){flushPending();await kvQ;const id=uid();TEAMS.list.push({id,name:'',team:'',c1:'#0a6a38',created:Date.now()});await kvSet('data:'+id,{});await kvSet('teams',TEAMS);await teamSwitch(id,'club')}
+async function teamAdd(){flushPending();await kvQ;const id=uid();TEAMS.list.push({id,name:'',team:'',c1:'#0a6a38',created:Date.now()});await kvSet('data:'+id,{});await kvSet('teams',TEAMS);await teamSwitch(id,'live')}
 async function teamDel(id){const i=TEAMS.list.findIndex(t=>t.id===id);if(i<0)return;const was=tLabel(TEAMS.list[i]);
   if(id===TEAMS.cur){Object.keys(timers).forEach(k=>{clearTimeout(timers[k]);delete timers[k];delete pending[k]})}else flushPending();await kvQ;
   TEAMS.list.splice(i,1);await kvDel('data:'+id);
@@ -385,7 +385,7 @@ function resOf(f){if(f.fg===''||f.fg==null||f.ag===''||f.ag==null)return null;co
 /* ---------- views ---------- */
 const V={};
 function sampleBanner(){const any=COLS.some(c=>T[c].some(x=>x.sample));return any?`<div class="banner"><b>Sample squad loaded</b><span class="muted">Names and results are made up so you can try things out.</span><span style="flex:1"></span><button class="btn ghost" data-a="clearSample">Clear sample data</button></div>`:''}
-function noteBanner(){return (S.note?`<div class="banner"><span>${esc(S.note)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="noteOk">OK</button></div>`:'')+(S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:'')+(['live','fixtures'].includes(view())?installCard():'')}
+function noteBanner(){return (S.note?`<div class="banner"><span>${esc(S.note)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="noteOk">OK</button></div>`:'')+(S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:'')+(['fixtures','teams'].includes(view())?installCard():'')}
 function emptySquad(){return `<div class="head"><h2>Squad</h2></div><div class="card empty"><h3 style="font-size:28px;color:var(--ink)">No players yet</h3><p>A squad is optional. Without one you tap squad numbers. Add your players and their numbers and surnames show on the tag buttons, so summaries, maps and Sideline View show who did what.</p><button class="btn" data-a="addPlayer">Add player</button><button class="btn ghost" data-a="sqImport">Import from a spreadsheet</button></div>`}
 
 V.squad=()=>{
@@ -1081,6 +1081,24 @@ const OF=[{k:'home',l:'Home team',req:1},{k:'opp',l:'Away team',req:1},{k:'date'
  {k:'rosterH',l:'Home players (optional). One per line: number then name, e.g. 7 Seán Murphy. Leave empty to tag by number.',t:'textarea',w:1},{k:'rosterA',l:'Away players (optional). Same again, or leave empty to tag by number.',t:'textarea',w:1}];
 function oneoffSave(f,o){save('fixtures',o);const m=liveDoc(f.id);if(!m||!f.oneoff)return;const m2=JSON.parse(JSON.stringify(m)),uo=m2.teams[0].name,to=m2.teams[1].name,un=o.home||'Home team',tn=o.opp;
   const nm=x=>x===uo?un:x===to?tn:x;m2.ev=m2.ev.map(e=>({...e,tm:nm(e.tm),...(e.win?{win:nm(e.win)}:{})}));m2.teams=[{name:un,tid:''},{name:tn,tid:''}];m2.roster={us:rosterParse(o.rosterH),them:rosterParse(o.rosterA)};m2.date=o.date;m2.comp=o.comp||'';save('matches',m2)}
+/* ---------- quick start: two names and go ---------- */
+const realClub=()=>CLUB.set&&clubDoc().name!=='One-off games';
+function quickStart(f){const set=realClub(),one=!!S.qsOne,q=S.qsv||(S.qsv={us:'',opp:'',home:'',away:'',code:CODE()});
+  return `<form class="card qs" id="qsf" autocomplete="off"><h2 style="font-size:clamp(28px,6vw,38px)">${set?'Tag a match':'Tag a match in seconds'}</h2>
+   <p class="muted" style="margin:6px 0 14px">${one?'Two other teams? Type both names, then start.':set?`Your team: <b>${esc(CLUB.short)}</b> · <a href="#teams">switch team</a>. Type the opposition and start.`:'Type the two teams and start. Players, colours and the rest are optional, for later.'}</p>
+   <div class="fields">${one?`<div><label for="qs_home">Home team</label><input id="qs_home" data-qs="home" value="${esc(q.home)}" placeholder="e.g. Kilmeen"></div><div><label for="qs_away">Away team</label><input id="qs_away" data-qs="away" value="${esc(q.away)}" placeholder="e.g. Dohenys"></div>`
+     :`${set?'':`<div><label for="qs_us">Your team</label><input id="qs_us" data-qs="us" value="${esc(q.us)}" placeholder="e.g. Ballymore"></div>`}<div class="${set?'w':''}"><label for="qs_opp">Opposition</label><input id="qs_opp" data-qs="opp" value="${esc(q.opp)}" placeholder="e.g. Glenfinn"></div>`}</div>
+   ${set&&!one?'':`<div class="lsec">Code</div><div class="vf" role="group" aria-label="Code">${Object.entries(CODES).map(([k,v])=>`<button type="button" class="chipb ${(q.code||'football')===k?'on':''}" data-a="qsCode" data-id="${k}" aria-pressed="${(q.code||'football')===k}">${v}</button>`).join('')}</div>`}
+   ${S.qsErr?`<p class="small s-out" role="alert" style="margin:8px 0 0">${esc(S.qsErr)}</p>`:''}
+   <button class="btn qsgo" style="width:100%;min-height:58px;font-size:20px;margin-top:14px">Start tagging</button>
+   <p class="small" style="margin:12px 0 0;display:flex;gap:4px 12px;flex-wrap:wrap"><button type="button" class="lnkb" data-a="qsOne">${one?'Tagging your own team? Go back':'Tagging two other teams? One-off game'}</button>${f&&S.qs?'<button type="button" class="lnkb" data-a="qsX">Cancel</button>':''}</p></form>`}
+function qsGo(){const q=S.qsv||{},one=!!S.qsOne,set=realClub(),t=v=>String(v||'').trim();S.qsErr='';
+  if(one&&(!t(q.home)||!t(q.away))){S.qsErr='Type both team names.';render();return}
+  if(!one&&!set&&!t(q.us)){S.qsErr='Type your team’s name.';render();const i=$('#qs_us');if(i)i.focus();return}
+  if(!one&&!t(q.opp)){S.qsErr='Type the opposition.';render();const i=$('#qs_opp');if(i)i.focus();return}
+  if(!CLUB.set||(!one&&!set)){const nm=one?'One-off games':t(q.us),d=clubDoc();save('settings',{...d,id:'club',name:nm,team:d.team||'',short:one?'One-off':nm,c1:d.c1||'#0a6a38',code:q.code||d.code||'football'})}
+  const id=uid();save('fixtures',one?{id,oneoff:true,home:t(q.home),opp:t(q.away),date:today()}:{id,opp:t(q.opp),date:today()});
+  S.liveF=id;S.qs=false;S.qsOne=false;S.qsv=null;S.lt='us';S.lpl='';A.liveStart('single');window.scrollTo(0,0)}
 /* ---------- live match tagging ---------- */
 const liveDoc=fid=>T.matches.find(m=>m.live&&m.fid===fid);
 const LEV={point:['Point','shot'],two:['2-pointer','shot'],goal:['Goal','shot'],wide:['Wide','shot'],short:['Short / saved','shot'],tow:['Turnover won','tow'],tol:['Turnover lost','tol'],fc:['Foul (free conceded)','fc'],kow:['Kickout won','ko'],kol:['Kickout lost','ko'],e45:['45 entry','e45'],yc:['Yellow card','yc'],rc:['Red card','rc']}
@@ -1090,9 +1108,9 @@ function clockSecs(m){const c=m.clock||{};return Math.floor((c.base||0)+(c.run&&
 function liveScore(m){const u=m.teams[0].name,o=m.teams[1].name;return[mScore(m,u),mScore(m,o)]}
 V.live=()=>{
   const f=pickFix('liveF');
-  if(!f)return startList()+`<div class="head"><h2>Live match tagging</h2></div><div class="card empty"><h3 style="font-size:26px;color:var(--ink)">No match yet</h3><p>Add the match you’re tagging. The opposition and the date are enough. Tagging two other teams? Make it a one-off game.</p><button class="btn" data-a="addFix">New match</button><button class="btn ghost" data-a="addOne">One-off game</button><button class="btn ghost" data-a="sample">Try it with a sample match</button></div>`;
+  if(!f||S.qs)return quickStart(f);
   const m=liveDoc(f.id),usN=m?m.teams[0].name:fixHome(f);
-  const head=`<div class="head"><h2>Live match tagging</h2><span class="sp"></span><select id="livefix" aria-label="Fixture" style="width:auto;max-width:100%">${fixOpts(f.id)}</select></div>`;
+  const head=`<div class="head"><h2>Live match tagging</h2><span class="sp"></span><button class="btn ghost" data-a="qsNew">+ New match</button><select id="livefix" aria-label="Fixture" style="width:auto;max-width:100%">${fixOpts(f.id)}</select></div>`;
   if(!m)return head+`<div class="card empty"><h3 style="font-size:26px;color:var(--ink)">${esc(usN)} v ${esc(f.opp)}</h3>${f.oneoff?'<p>A one-off game between any two teams. Players are the ones you typed in, or just numbers. It has its own summaries, maps and report, and isn’t counted in your team’s Analysis.</p>':'<p>Tag scores, wides, kickouts, turnovers and frees as they happen. The game then appears in Analysis with shot maps, kickout trends and key players, the same as an imported XML.</p>'}<div class="lstart"><button class="btn" data-a="liveStart" data-id="single"><b>Start tagging</b><span>This phone tags both teams</span></button></div></div>`;
   const dual=m.mode==='dual',mySide=tagSide(m);
   if(dual&&!mySide)return head+`<div class="card lpick"><h3 style="font-size:24px">Dual tagging: which team are you tagging?</h3><p class="small muted">Each phone tags one team. Tags from both phones are combined for the score, summaries and maps.</p><div class="lstart"><button class="btn" data-a="lmySide" data-id="us"><b>${esc(usN)}</b><span>Our team</span></button><button class="btn" data-a="lmySide" data-id="them" style="background:#1f5fbf"><b>${esc(m.teams[1].name)}</b><span>The opposition</span></button><button class="btn ghost" data-a="lmySide" data-id="both"><b>Both teams</b><span>If the other tagger isn't here</span></button></div><p class="small" style="margin-top:10px"><button class="lnkb" data-a="lmode" data-id="single">Switch this game to single tagger</button></p></div>`;
@@ -1118,7 +1136,7 @@ V.live=()=>{
      <div class="lrst"><button type="button" data-a="lrstClock">Reset clock</button><button type="button" data-a="lrstScore">Reset score</button></div></div>
      <div style="text-align:right"><div class="small muted">${esc(them)}</div><b class="cond">${b.txt}</b></div>
      <div class="sumrow"><button class="btn ${half===1&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ht">Half-time summary</button><button class="btn ${half===2&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ft">Full-time summary</button><button class="btn ghost sumb" data-a="ltalGo">Live stats ↓</button></div></div>
-   <div class="card ltag ${side==='us'?'us':'opp'}">${dual?`<div class="ldual">Dual tagging · you're tagging <b>${mySide==='both'?'both teams':esc(side==='us'?usN:them)}</b>${tip('dual')}<button class="lnkb" data-a="lmySide" data-id="">Change</button></div>`:''}${dual&&mySide!=='both'&&xGet('dualRuleHide')!=='1'?`<div class="drule" role="note"><div class="drh"><b>Dual tagging: what this phone tags</b><button type="button" class="lnkb" data-a="dualRuleHide">Hide</button></div><p>Tag what <b>${esc(side==='us'?usN:them)}</b> does with the ball: scores, wides, shorts, 45 entries, ${esc(side==='us'?usN:them)}’s own kickouts (won or lost) and the turnovers ${esc(side==='us'?usN:them)} <b>wins</b>. Also tag the frees and cards ${esc(side==='us'?usN:them)} gives away.</p><p>Never tag the same moment as your partner. The app works out the other team’s side automatically.</p></div>`:''}${!dual||mySide==='both'?`<div class="ltabs${S.lsw&&Date.now()-S.lsw<1500?' lsw':''}"><button class="ltab ${side==='us'?'on':''}" data-a="lside" data-id="us">${esc(usN)}</button><button class="ltab opp ${side==='them'?'on':''}" data-a="lside" data-id="them">${esc(them)}</button></div>`:''}
+   <div class="card ltag ${side==='us'?'us':'opp'}">${xGet('hint1')==='1'?'':`<div class="drule" role="note"><div class="drh"><b>How to tag</b><button type="button" class="lnkb" data-a="hint1">Got it</button></div><p>1. Tap the team with the ball.<br>2. Tap the player’s number if you know it (you can skip this).<br>3. Tap what happened.</p><p>If the pitch pops up, tap where it happened or tap Skip. Made a mistake? Tap Undo.</p></div>`}${dual?`<div class="ldual">Dual tagging · you're tagging <b>${mySide==='both'?'both teams':esc(side==='us'?usN:them)}</b>${tip('dual')}<button class="lnkb" data-a="lmySide" data-id="">Change</button></div>`:''}${dual&&mySide!=='both'&&xGet('dualRuleHide')!=='1'?`<div class="drule" role="note"><div class="drh"><b>Dual tagging: what this phone tags</b><button type="button" class="lnkb" data-a="dualRuleHide">Hide</button></div><p>Tag what <b>${esc(side==='us'?usN:them)}</b> does with the ball: scores, wides, shorts, 45 entries, ${esc(side==='us'?usN:them)}’s own kickouts (won or lost) and the turnovers ${esc(side==='us'?usN:them)} <b>wins</b>. Also tag the frees and cards ${esc(side==='us'?usN:them)} gives away.</p><p>Never tag the same moment as your partner. The app works out the other team’s side automatically.</p></div>`:''}${!dual||mySide==='both'?`<div class="ltabs${S.lsw&&Date.now()-S.lsw<1500?' lsw':''}"><button class="ltab ${side==='us'?'on':''}" data-a="lside" data-id="us">${esc(usN)}</button><button class="ltab opp ${side==='them'?'on':''}" data-a="lside" data-id="them">${esc(them)}</button></div>`:''}
     <div class="lvoice"><button class="btn ${S.voice?'':'ghost'} lvb" data-a="voice" aria-pressed="${!!S.voice}">${ico('mic')}<span>${S.voice?'Voice on':'Voice tagging'}</span></button><button class="btn ${S.grid?'':'ghost'} lvb" data-a="gridT" aria-pressed="${!!S.grid}">${ico('grid')}<span>Grid</span></button></div>${vBar()}<div class="lwho">Tagging for <b>${esc(tm)}</b>${plName?` · <b>${esc(plName)}</b> <button class="lx" data-a="lpl" data-id="${esc(S.lpl)}" aria-label="Clear player">✕</button>`:''}</div>
     <div class="lsec">Player <span class="muted">(optional, tap before the action)</span>${isOneoff(m)?` <button class="lnkb" data-a="editFix" data-id="${esc(f.id)}">Edit teams and players</button>`:''}</div><div class="pchips">${chips}</div>
     <div class="lsec">Shots ${tip('shots')}</div>
@@ -1493,7 +1511,7 @@ V.data=()=>{const cnt=COLS.reduce((a,c)=>a+T[c].length,0),b=S.bimp,sel=S.svSel||
    ${S.bshow?`<textarea class="bkt" readonly aria-label="Backup text">${esc(S.bshow)}</textarea>`:''}</div>
   <div class="card"><h3>Import</h3>${imp}</div></div>`};
 const VIEWS=['live','fixtures','analysis','squad','club','teams','data'];
-const view=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'live';return S.setLoaded&&!CLUB.set&&v!=='data'&&v!=='teams'?'club':v};
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'live'};
 function render(){
   applyClub();codeApply();const v=view();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   if(mode==='wait')return;
@@ -1519,7 +1537,7 @@ function form(title,fields,data,save_,remove){
   if(remove){let armed=false;$('#rm').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to delete';return}remove();closeM()}}
 }
 function closeM(){$('#mdl').classList.remove('show');$('#mdl').innerHTML='';onSubmit=null}
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='impf')saveImp();if(e.target.id==='frm'&&onSubmit)onSubmit()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='qsf')qsGo();if(e.target.id==='impf')saveImp();if(e.target.id==='frm'&&onSubmit)onSubmit()});
 const PF=[{k:'name',l:'Full name',req:1,w:1},{k:'num',l:'Squad number',t:'number'},{k:'pos',l:'Position',t:'select',o:['',...POS]}];
 const FF=[{k:'opp',l:'Opponent',req:1,w:1},{k:'date',l:'Date',t:'date',req:1,def:today()},{k:'time',l:'Throw-in',t:'time'},{k:'comp',l:'Competition',t:'select',o:['County League','Championship','Challenge','Tournament / Cup']},{k:'ha',l:'Home / away',t:'select',o:['Home','Away','Neutral']},{k:'venue',l:'Venue',w:1},
  {k:'fg',l:'Our goals',t:'number'},{k:'fp',l:'Our points',t:'number'},{k:'ag',l:'Opponent goals',t:'number'},{k:'ap',l:'Opponent points',t:'number'},{k:'notes',l:'Notes',t:'textarea',w:1}];
@@ -1608,6 +1626,12 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  svAll:()=>{const lv=T.matches.filter(m=>m.live&&!m.oneoff&&(m.ev||[]).length),all=lv.every(m=>(S.svSel||{})[m.id]);S.svSel={};if(!all)lv.forEach(m=>S.svSel[m.id]=true);render()},
  svOk:()=>{S.svflash='';render()},
  install:()=>installGo(),
+ qsGo:()=>qsGo(),
+ qsNew:()=>{S.qs=true;S.qsErr='';S.qsv=null;render();window.scrollTo(0,0)},
+ qsX:()=>{S.qs=false;S.qsErr='';render()},
+ qsOne:()=>{S.qsOne=!S.qsOne;S.qsErr='';render()},
+ qsCode:k=>{(S.qsv=S.qsv||{}).code=k;render()},
+ hint1:()=>{xSet('hint1','1');render()},
  teamAdd:()=>teamAdd(),
  teamSw:id=>teamSwitch(id),
  teamDel:(id,b)=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete it';return}teamDel(id)},
@@ -1617,6 +1641,7 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a;if(A[a])A[a](a==='clearSample'?b:b.dataset.id,b)});
 document.addEventListener('input',e=>{const ti=e.target;
+  if(ti.dataset&&ti.dataset.qs){(S.qsv=S.qsv||{})[ti.dataset.qs]=ti.value;return}
   if(ti.dataset&&ti.dataset.cf&&S.cf){S.cf[ti.dataset.cf]=ti.value;const pv=document.querySelector('.cpv');if(pv&&pv.parentNode)pv.parentNode.innerHTML=clubPreview(S.cf);return}
   if(ti.id==='lsnotes'){const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0||readOnly)return;liveSave({...m0,[S.lsum==='ft'?'notesFT':'notesHT']:ti.value});return}
   if(ti.id==='oppnotes'){const id=S.ateam;const cur=T.oppteams.find(t=>t.id===id)||{id,name:tnameA(id)};const o={...cur,notes:ti.value};const k='oppteams/'+id;pending[k]=o;const i=T.oppteams.findIndex(t=>t.id===id);i>=0?T.oppteams[i]=o:T.oppteams.push(o);clearTimeout(timers[k]);timers[k]=setTimeout(()=>save('oppteams',pending[k]),900);return}

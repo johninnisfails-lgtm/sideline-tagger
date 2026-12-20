@@ -4,6 +4,7 @@ A standalone phone app for tagging GAA, LGFA and Camogie matches live. It's the 
 
 ## What's in it
 
+- **Pick up and tag**: the first screen asks for your team and the opposition (or two teams for a one-off game) and the code, then goes straight to tagging. Club details, squad and colours are optional
 - **Live tagging**, by tapping or by **voice** (offline voice pack, about 41 MB, downloaded the first time voice is used)
 - Shots, 2-pointers, frees, kickouts/puck-outs, turnovers, 45 entries, fouls and cards, placed on the pitch or on the A–F / 1–10 grid
 - Live stats, momentum line, **half-time and full-time summaries**, PDF match report, WhatsApp summary
@@ -37,7 +38,7 @@ The tagger is built from Sideline View's `index.html`, so improvements to the li
 python3 build/build_tagger.py ../sideline-view/index.html index.html
 ```
 
-The steps are in `build/tagger_steps.py` (the cut-down tagger), `build/teams_steps.py` (several teams and IndexedDB storage) and `build/oneoff_steps.py` (one-off games). Each step fails loudly if the piece of Sideline View it changes has moved, so you know what to fix in `build/tagger_steps.py`. After a rebuild, change `CACHE` in `sw.js` (for example `svtagger-v2` → `svtagger-v3`) so phones pick up the update.
+The steps are in `build/tagger_steps.py` (the cut-down tagger), `build/teams_steps.py` (several teams and IndexedDB storage) and `build/oneoff_steps.py` (one-off games) and `build/quick_steps.py` (the quick start). Each step fails loudly if the piece of Sideline View it changes has moved, so you know what to fix in `build/tagger_steps.py`. After a rebuild, change `CACHE` in `sw.js` (for example `svtagger-v2` → `svtagger-v3`) so phones pick up the update.
 
 ## Files
 
