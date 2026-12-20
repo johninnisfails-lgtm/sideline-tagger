@@ -42,7 +42,7 @@ cut('async function init(){', '\n/* ---------- derived ---------- */', '''async 
 rep("const XLS=k=>'sv-x-'+k;", "const XLS=k=>'svt-x-'+k;")
 
 # ---------------------------------------------------------------- banners and empty states
-cut('function noteBanner(){', '\nfunction emptySquad(){', "function noteBanner(){return S.svflash?`<div class=\"banner\"><span>${S.svflash}</span><span class=\"sp\" style=\"flex:1\"></span><button class=\"btn ghost\" data-a=\"svOk\">OK</button></div>`:''}")
+cut('function noteBanner(){', '\nfunction emptySquad(){', "function noteBanner(){return (S.svflash?`<div class=\"banner\"><span>${S.svflash}</span><span class=\"sp\" style=\"flex:1\"></span><button class=\"btn ghost\" data-a=\"svOk\">OK</button></div>`:'')+(['live','fixtures'].includes(view())?installCard():'')}")
 cut('function emptySquad(){', '\n\nV.dashboard=()=>{', "function emptySquad(){return `<div class=\"head\"><h2>Squad</h2></div><div class=\"card empty\"><h3 style=\"font-size:28px;color:var(--ink)\">No players yet</h3><p>A squad is optional. Without one you tap squad numbers. Add your players and their numbers and surnames show on the tag buttons, so summaries, maps and Sideline View show who did what.</p><button class=\"btn\" data-a=\"addPlayer\">Add player</button><button class=\"btn ghost\" data-a=\"sqImport\">Import from a spreadsheet</button></div>`}")
 
 # ---------------------------------------------------------------- views: squad and matches; the management views go
@@ -92,7 +92,7 @@ cut('function planTxt(p){', '/* ----- 6. full-time match report (PDF) ----- */',
 cut('/* ----- 7. start a new season ----- */', '/* ----- 8. send feedback ----- */', '')
 rep("'mailto:info@sidelineview.ie?subject='+encodeURIComponent('Sideline View feedback'", "'mailto:info@sidelineview.ie?subject='+encodeURIComponent('Sideline View Tagger feedback'")
 rep('''const feedbackFoot=()=>`<div class="fbfoot"><button type="button" class="lnkb" data-a="feedback">Send feedback</button><span aria-hidden="true">·</span><a class="lnkb" href="https://sidelineview.ie/guide.html" target="_blank" rel="noopener">How-to guide</a></div>`;''',
-    '''const feedbackFoot=()=>`<div class="fbfoot"><button type="button" class="lnkb" data-a="feedback">Send feedback</button><span aria-hidden="true">·</span><a class="lnkb" href="https://sidelineview.ie" target="_blank" rel="noopener">Sideline View</a></div>`;''')
+    '''const feedbackFoot=()=>`<div class="fbfoot"><button type="button" class="lnkb" data-a="feedback">Send feedback</button><span aria-hidden="true">·</span><a class="lnkb" href="https://sidelineview.ie" target="_blank" rel="noopener">Sideline View</a>${isStandalone()?'':'<span aria-hidden="true">·</span><button type="button" class="lnkb" data-a="install">Install on this phone</button>'}</div>`;''')
 
 # explainers
 cut('const TIPS={', '\nfunction tip(k,label)', 'const TIPS={\n' + '\n'.join(TIP_LINES.values()) + r'''
@@ -168,7 +168,21 @@ cut("  const OWNID={aghada:'aghada'", "  const docs={},counts={};let n=0;",
     "  const fromSV=o.app==='sidelineview';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app or from Sideline View.');\n")
 rep("  COLS.forEach(c=>{const v=Array.isArray(o.data[c])", "  COLS.forEach(c=>{const v=fromSV&&!SVKEEP.includes(c)?[]:Array.isArray(o.data[c])")
 rep("  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||''}}", "  return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV}}")
-cut('V.data=()=>{', 'const VIEWS=', r'''/* ---------- send games to Sideline View ---------- */
+cut('V.data=()=>{', 'const VIEWS=', r'''/* ---------- install on the phone ---------- */
+let instEv=null;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{render()}catch(x){}});
+addEventListener('appinstalled',()=>{instEv=null;xSet('installed','1');try{render()}catch(x){}});
+const isStandalone=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function installCard(){if(isStandalone()||xGet('installHide')==='1'||xGet('installed')==='1')return'';
+  return `<div class="banner"><span><b>Install the tagger on this phone.</b> It opens from your home screen like an app and works with no signal.</span><span class="sp" style="flex:1"></span><button class="btn" data-a="install">Install</button><button class="btn ghost" data-a="installHide">Not now</button></div>`}
+async function installGo(){if(instEv){const ev=instEv;instEv=null;try{ev.prompt();const r=await ev.userChoice;if(r&&r.outcome==='accepted')xSet('installed','1')}catch(e){}render();return}
+  const ios=isIOS(),safari=ios&&!/CriOS|FxiOS|EdgiOS|OPiOS/.test(navigator.userAgent);
+  const steps=ios?(safari?['Tap the <b>Share</b> button in Safari: the square with an arrow pointing up.','Scroll down and tap <b>Add to Home Screen</b>.','Tap <b>Add</b>. The tagger’s icon appears on your home screen.']
+     :['On iPhone the tagger installs from <b>Safari</b>. Open <b>tagger.sidelineview.ie</b> in Safari.','Tap the <b>Share</b> button, then <b>Add to Home Screen</b>.','Tap <b>Add</b>. The tagger’s icon appears on your home screen.'])
+   :['Open your browser’s menu: <b>⋮</b> at the top right in Chrome.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Tap <b>Install</b>. The tagger’s icon appears on your home screen.'];
+  $('#mdl').innerHTML=`<div class="mod tipm"><h3>Install the tagger</h3><ol style="padding-left:22px;margin:0 0 12px">${steps.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ol><p class="small muted">Then open it from your home screen. It works offline, and your tags stay on this phone.</p><div class="acts"><span class="sp"></span><button type="button" class="btn" data-a="closeM">Got it</button></div></div>`;$('#mdl').classList.add('show')}
+/* ---------- send games to Sideline View ---------- */
 function svPack(ids){const ms=T.matches.filter(m=>m.live&&ids.includes(m.id)&&(m.ev||[]).length),fx=ms.map(m=>T.fixtures.find(f=>f.id===m.fid)).filter(Boolean);
   return{app:APPKEY,kind:'games',format:1,exported:new Date().toISOString(),from:{club:CLUB.name,team:CLUB.team,short:CLUB.short,code:CODE()},matches:JSON.parse(JSON.stringify(ms)).map(m=>{delete m.sentAt;return m}),fixtures:JSON.parse(JSON.stringify(fx))}}
 const fsafe=s=>String(s||'').replace(/[^A-Za-z0-9 \-]/g,'').replace(/\s+/g,' ').trim();
@@ -219,7 +233,7 @@ cut('const IF=()=>[', 'const FF=[', '')
 rep("const FF=[{k:'opp',l:'Opponent',req:1,w:1},{k:'date',l:'Date',t:'date',req:1},", "const FF=[{k:'opp',l:'Opponent',req:1,w:1},{k:'date',l:'Date',t:'date',req:1,def:today()},")
 rep("{k:'notes',l:'Notes — scorers, team, report',t:'textarea',w:1}];", "{k:'notes',l:'Notes',t:'textarea',w:1}];")
 cut('function testDay(id){', '/* ---------- actions ---------- */', '')
-rep("document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='impf')saveImp();if(e.target.id==='mnf')saveMinsForm();if(e.target.id==='frm'&&onSubmit)onSubmit();if(e.target.id==='tfrm')saveTestDay()});",
+rep("document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='impf')saveImp();if(e.target.id==='tagf_m')tagGo();if(e.target.id==='mnf')saveMinsForm();if(e.target.id==='frm'&&onSubmit)onSubmit();if(e.target.id==='tfrm')saveTestDay()});",
     "document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='impf')saveImp();if(e.target.id==='frm'&&onSubmit)onSubmit()});")
 rep("const playerOpts=()=>squad().map(p=>[p.id,(p.num?p.num+' · ':'')+p.name]);\n", '')
 
@@ -258,7 +272,9 @@ NEW_A = first + '\n' + '\n'.join(kept) + r'''
  svSend:id=>svSend([id]),
  svSendSel:()=>{const sel=S.svSel||{};svSend(Object.keys(sel).filter(k=>sel[k]))},
  svAll:()=>{const lv=T.matches.filter(m=>m.live&&(m.ev||[]).length),all=lv.every(m=>(S.svSel||{})[m.id]);S.svSel={};if(!all)lv.forEach(m=>S.svSel[m.id]=true);render()},
- svOk:()=>{S.svflash='';render()}'''
+ svOk:()=>{S.svflash='';render()},
+ install:()=>installGo(),
+ installHide:()=>{xSet('installHide','1');render()}'''
 H = H[:a0] + NEW_A + H[a1:]
 rep("addFix:()=>form('Add fixture',FF,{},o=>save('fixtures',{...o,id:uid()})),", "addFix:()=>form('New match',FF,{},o=>{const id=uid();S.liveF=id;save('fixtures',{...o,id})}),")
 rep("editFix:id=>form('Fixture',FF,", "editFix:id=>form('Match',FF,")
@@ -299,3 +315,9 @@ cut('function vLev(a,b){', 'function vNorm(t){', '')
 rep("const pname=id=>{const p=P(id);return p?p.name:'Removed player'};\n", '')
 
 rep('.btn.danger{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px currentColor}', '.btn.danger{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px currentColor}\n.btn:disabled{opacity:.45;cursor:default}')
+
+# ---------------------------------------------------------------- Sideline View's Import from Tagger isn't needed inside the tagger
+cut('\n/* ---------- import from Sideline View Tagger', '\n/* ---------- analysis videos', '')
+rep("""<label class="btn ghost" for="tagfile" style="cursor:pointer">Import from Tagger</label><input id="tagfile" type="file" accept=".json,.txt,application/json,text/plain" class="vh">${tip('tagger')}""", '')
+rep("function bkLoad(txt,name){try{const o=JSON.parse(txt);if(o&&o.app==='sideline-tagger'){S.bimp=null;S.bflash='';location.hash='analysis';tagOpen(txt);return}}catch(e){}try{", "function bkLoad(txt,name){try{")
+rep('<span class="muted">Names, injuries and results are made up so you can try things out.</span>', '<span class="muted">Names and results are made up so you can try things out.</span>')
