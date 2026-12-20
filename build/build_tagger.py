@@ -5,7 +5,7 @@ Run:  python3 build_tagger.py SRC_INDEX_HTML OUT_INDEX_HTML
 Each step replaces an exact piece of the source and fails loudly if the piece is
 missing, so a change in the main app shows up here straight away.
 """
-import sys
+import re, sys
 
 src_path, out_path = sys.argv[1], sys.argv[2]
 H = open(src_path, encoding='utf-8').read()
@@ -34,6 +34,9 @@ def cut(start, end, new='', keep_end=True):
 
 
 exec(open(sys.argv[0].replace('build_tagger.py', 'tagger_steps.py'), encoding='utf-8').read())
+exec(open(sys.argv[0].replace('build_tagger.py', 'teams_steps.py'), encoding='utf-8').read())
+exec(open(sys.argv[0].replace('build_tagger.py', 'oneoff_steps.py'), encoding='utf-8').read())
+exec(open(sys.argv[0].replace('build_tagger.py', 'quick_steps.py'), encoding='utf-8').read())
 
 open(out_path, 'w', encoding='utf-8').write(H)
 print('built', out_path, len(H), 'bytes')

@@ -301,7 +301,7 @@ cut("document.addEventListener('keydown',", "['drw','mdl'].forEach(", r'''docume
 rep("window.addEventListener('hashchange',()=>{S.present=false;if(S.playing){S.playing=false;if(animId)cancelAnimationFrame(animId)}window.scrollTo(0,0);render()});", "window.addEventListener('hashchange',()=>{window.scrollTo(0,0);render()});")
 
 # ---------------------------------------------------------------- sample data: a squad, a few matches and one tagged game
-cut("  const inj=[{id:'s_i1'", "  const fx=[{opp:'Kiskeam'", '')
+cut("  const inj=[{id:'s_i1'", "  const fx=[{opp:'Drumahane'", '')
 rep("  const all=[['players',pl],['injuries',inj],['sessions',ss],['tests',tst],['fixtures',fx],...sampleExtra(pl,fx)];", "  const all=[['players',pl],['fixtures',fx],...sampleExtra(pl,fx)];\n  S.liveF='s_f0';")
 rep("  status('Loading sample squad…');for(const[c,a]of all)for(const o of a){await save(c,o)}status('Shared with management · live');\n", '')
 

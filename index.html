@@ -60,6 +60,8 @@ main{max-width:1280px;margin:0 auto;padding:22px max(4vw,16px) 60px}
 .btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
 .btn.danger{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1.5px currentColor}
 .btn:disabled{opacity:.45;cursor:default}
+.tsw{display:inline-flex;align-items:center;gap:6px;color:#fff;text-decoration:none;border:1.5px solid rgba(255,255,255,.55);border-radius:999px;padding:6px 12px;font-weight:600;font-size:14px;min-height:36px}.tsw:hover{background:rgba(255,255,255,.1)}
+.tdot{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:800 22px "Barlow Condensed",sans-serif;box-shadow:0 0 0 2px var(--line)}
 .btn:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,.mk:focus-visible,.jer:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
 .grid{display:grid;gap:16px}
@@ -78,16 +80,16 @@ tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}
 input,select,textarea{width:100%;min-height:44px;border:1.5px solid var(--line);border-radius:10px;background:var(--card);padding:8px 10px;font-size:16px}
 textarea{min-height:84px;resize:vertical}
 label{display:block;font-size:14px;font-weight:600;margin-bottom:4px}
-@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.sync{display:none}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;color:var(--mut);font-size:13px}.stack td:empty{display:none}.sync{opacity:1}.top .crest{width:56px;height:56px}}
 </style>
 <header>
   <div class="top">
     <img class="crest" id="crestImg" src="data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 110'%3E%3Cpath d='M50 4 L92 16 V52 C92 80 72 98 50 106 C28 98 8 80 8 52 V16Z' fill='%23ffffff' stroke='%23c9d2cc' stroke-width='4'/%3E%3Cpath d='M50 14 L82 23 V52 C82 74 67 88 50 95 C33 88 18 74 18 52 V23Z' fill='%23e8ede9'/%3E%3Ccircle cx='50' cy='54' r='19' fill='%23fff' stroke='%23556' stroke-width='3'/%3E%3Cpath d='M36 46 Q50 40 64 46 M34 58 Q50 66 66 58 M50 35 V73' fill='none' stroke='%23556' stroke-width='2.5'/%3E%3C/svg%3E" alt="Club crest">
     <div><h1 id="clubH1">Sideline View Tagger</h1><p>Live match tagger</p></div>
-    <div class="sync" id="sync">Saved on this phone</div>
+    <div class="sync" id="sync"><a class="tsw" href="#teams" aria-label="Switch team"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4L3 8l4 4M3 8h14M17 20l4-4-4-4M21 16H7"/></svg><span>Teams</span></a></div>
   </div>
 </header>
-<nav id="nav" aria-label="Sections"><a href="#live"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Live tagging</span></a><a href="#fixtures"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg><span>Matches</span></a><a href="#analysis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analysis</span></a><a href="#squad"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.7.2 4.6 1.9 5.3 5"/></svg><span>Squad</span></a><a href="#club"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Club settings</span></a><a href="#data"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Send &amp; backup</span></a></nav>
+<nav id="nav" aria-label="Sections"><a href="#live"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="3.5" fill="currentColor"/></svg><span>Live tagging</span></a><a href="#fixtures"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="4.5" width="17" height="16" rx="2"/><path d="M3.5 9.5h17M8 2.5v4M16 2.5v4"/><circle cx="12" cy="15" r="1.6" fill="currentColor"/></svg><span>Matches</span></a><a href="#analysis"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><span>Analysis</span></a><a href="#squad"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.6 3.4-5.5 6.5-5.5s5.7 1.9 6.5 5.5"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14.6c2.7.2 4.6 1.9 5.3 5"/></svg><span>Squad</span></a><a href="#club"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg><span>Club settings</span></a><a href="#teams"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c.6-3 2.8-4.8 5.5-4.8s4.9 1.8 5.5 4.8"/><path d="M16 11.5a2.6 2.6 0 1 0 0-5.2M18 19c-.3-1.9-1.2-3.3-2.6-4.1"/></svg><span>Teams</span></a><a href="#data"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12M7 10l5 5 5-5M4 17v3h16v-3"/></svg><span>Send &amp; backup</span></a></nav>
 
 <style>
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.5fr);gap:16px;margin-bottom:16px}
@@ -284,7 +286,6 @@ a.vrow:hover{background:var(--soft)}.vrow:last-child{border:0}.vt{font-variant-n
 {
 const POS=['Goalkeeper','Full-back line','Half-back line','Midfield','Half-forward line','Full-forward line'];
 const COLS=['players','fixtures','matches','oppteams','videos','results','settings'];
-const LSKEY='svtagger-data';
 const T={players:[],sessions:[],injuries:[],tests:[],fixtures:[],boards:[],myboards:[],matches:[],oppteams:[],videos:[],results:[],selections:[],plans:[],drills:[],minutes:[],settings:[]};
 const S={ateam:'own',imp:[],aflash:'',land:(()=>{try{return localStorage.getItem('sidelineview-land')!=='0'}catch(e){return true}})(),frame:0,speed:1,playing:false,tool:'move',board:null,undo:[],sess:null,test:'bronco',q:'',pos:'',prof:null,attView:'session',showCleared:false};
 let assetsNs=null,dlNs=null;
@@ -306,11 +307,26 @@ const sortD=(a,k='date')=>[...a].sort((x,y)=>(y[k]||'').localeCompare(x[k]||''))
 
 /* ---------- storage ---------- */
 const chains={},timers={},pending={};
-function persistLocal(){try{const o={};COLS.forEach(c=>o[c]=T[c]);localStorage.setItem(LSKEY,JSON.stringify(o))}catch(e){status('This phone is out of storage space. Download a backup, then delete old games.')}}
+/* storage: IndexedDB (falls back to localStorage), one record per team plus the team list */
+const IDB={db:null};let TEAMS={cur:'',list:[]},kvQ=Promise.resolve();
+function idbOpen(){return new Promise(res=>{try{const r=indexedDB.open('svtagger',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>{IDB.db=r.result;res(true)};r.onerror=()=>res(false)}catch(e){res(false)}})}
+function kvGet(k){if(!IDB.db){try{return Promise.resolve(JSON.parse(localStorage.getItem('svt:'+k)||'null'))}catch(e){return Promise.resolve(null)}}
+  return new Promise(res=>{try{const q=IDB.db.transaction('kv').objectStore('kv').get(k);q.onsuccess=()=>res(q.result??null);q.onerror=()=>res(null)}catch(e){res(null)}})}
+function kvSet(k,v){const val=JSON.parse(JSON.stringify(v));kvQ=kvQ.then(()=>new Promise(res=>{
+  if(!IDB.db){try{localStorage.setItem('svt:'+k,JSON.stringify(val))}catch(e){status('This phone is out of storage space. Download a backup, then delete old games or teams.')}res();return}
+  try{const tx=IDB.db.transaction('kv','readwrite');tx.objectStore('kv').put(val,k);tx.oncomplete=()=>res();tx.onerror=tx.onabort=()=>{status('A change couldn’t be saved on this phone. Download a backup now.');res()}}catch(e){res()}}));return kvQ}
+function kvDel(k){kvQ=kvQ.then(()=>new Promise(res=>{if(!IDB.db){try{localStorage.removeItem('svt:'+k)}catch(e){}res();return}
+  try{const tx=IDB.db.transaction('kv','readwrite');tx.objectStore('kv').delete(k);tx.oncomplete=tx.onerror=tx.onabort=()=>res()}catch(e){res()}}));return kvQ}
+const curData=()=>{const o={};COLS.forEach(c=>o[c]=T[c]);return o};
+function teamStats(t,d){const st=(d.settings||[]).find(x=>x.id==='club')||{},lv=(d.matches||[]).filter(m=>m.live&&(m.ev||[]).length);
+  Object.assign(t,{name:(st.name||'').trim(),team:(st.team||'').trim(),c1:st.c1||'#0a6a38',games:lv.length,players:(d.players||[]).length,last:lv.reduce((a,m)=>(m.date||'')>a?m.date:a,'')})}
+function persistLocal(){if(!TEAMS.cur)return;const d=curData();kvSet('data:'+TEAMS.cur,d);const t=TEAMS.list.find(x=>x.id===TEAMS.cur);if(t){teamStats(t,d);kvSet('teams',TEAMS)}}
+function flushPending(){Object.keys(timers).forEach(k=>{clearTimeout(timers[k]);const o=pending[k];delete timers[k];delete pending[k];if(o)save(k.split('/')[0],o)})}
+document.addEventListener('visibilitychange',()=>{if(document.hidden)flushPending()});addEventListener('pagehide',()=>flushPending());
 function save(col,obj){
   if(readOnly)return;
   if(col==='matches'){mrawPut(obj)}else{const i=T[col].findIndex(x=>x.id===obj.id);i>=0?T[col][i]=obj:T[col].push(obj)}
-  if(mode!=='db'){persistLocal();render();return}
+  if(mode!=='db'){const k=col+'/'+obj.id;clearTimeout(timers[k]);delete timers[k];delete pending[k];persistLocal();render();return}
   render();const path=col+'/'+obj.id;pending[path]=obj;
   chains[path]=(chains[path]||Promise.resolve()).then(()=>db.collection(colPath(col)).doc(obj.id).set(JSON.parse(JSON.stringify(obj))))
    .then(()=>{if(pending[path]===obj)delete pending[path]}).catch(fail);
@@ -331,14 +347,33 @@ function fail(e){
   else status('A change didn’t save — check your connection and try again');
   render();
 }
-function status(t){$('#sync').textContent=t;S.note=t}
+function status(t){S.note=t;try{if(mode!=='wait')render()}catch(e){}}
 async function init(){
-  mode='local';S.setLoaded=true;
-  try{const j=JSON.parse(localStorage.getItem(LSKEY)||'null');if(j)COLS.forEach(c=>T[c]=Array.isArray(j[c])?j[c]:[])}catch(e){}
-  T.mraw=null;T.matches=mergeM(T.matches);status('Saved on this phone');render();
+  await idbOpen();let tm=await kvGet('teams');
+  if(!tm||!Array.isArray(tm.list)||!tm.list.length){const id=uid();let old=null;try{old=JSON.parse(localStorage.getItem('svtagger-data')||'null')}catch(e){}
+    tm={cur:id,list:[{id,name:'',team:'',c1:'#0a6a38',created:Date.now()}]};if(old){teamStats(tm.list[0],old);await kvSet('data:'+id,old)}
+    TEAMS=tm;await kvSet('teams',TEAMS);if(old){try{localStorage.removeItem('svtagger-data')}catch(e){}}}
+  else TEAMS=tm;
+  if(!TEAMS.list.some(t=>t.id===TEAMS.cur))TEAMS.cur=TEAMS.list[0].id;
+  await teamLoad(TEAMS.cur);mode='local';S.setLoaded=true;render();
   try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}
   if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
+async function teamLoad(id){const j=await kvGet('data:'+id)||{};COLS.forEach(c=>T[c]=Array.isArray(j[c])?j[c]:[]);T.mraw=null;T.matches=mergeM(T.matches)}
+const tLabel=t=>[t.name,t.team].filter(Boolean).join(' ')||'New team (not set up yet)';
+const curTeam=()=>TEAMS.list.find(t=>t.id===TEAMS.cur)||{};
+async function teamSwitch(id,to){if(!TEAMS.list.some(t=>t.id===id))return;if(id!==TEAMS.cur){flushPending();try{if(S.voice)vStop()}catch(e){}await kvQ;
+    TEAMS.cur=id;await kvSet('teams',TEAMS);await teamLoad(id);
+    Object.assign(S,{liveF:null,lpl:'',lsum:'',lplace:false,ltoast:null,lsnap:null,ateam:'own',svSel:{},q:'',cf:null,cflash:'',bimp:null,bflash:'',aflash:'',xflash:'',svflash:'',sqflash:'',imp:[],lt:'us',vv:null});closeM()}
+  if(location.hash==='#'+(to||'live'))render();else location.hash=to||'live'}
+async function teamAdd(){flushPending();await kvQ;const id=uid();TEAMS.list.push({id,name:'',team:'',c1:'#0a6a38',created:Date.now()});await kvSet('data:'+id,{});await kvSet('teams',TEAMS);await teamSwitch(id,'live')}
+async function teamDel(id){const i=TEAMS.list.findIndex(t=>t.id===id);if(i<0)return;const was=tLabel(TEAMS.list[i]);
+  if(id===TEAMS.cur){Object.keys(timers).forEach(k=>{clearTimeout(timers[k]);delete timers[k];delete pending[k]})}else flushPending();await kvQ;
+  TEAMS.list.splice(i,1);await kvDel('data:'+id);
+  if(!TEAMS.list.length){const nid=uid();TEAMS.list.push({id:nid,name:'',team:'',c1:'#0a6a38',created:Date.now()});await kvSet('data:'+nid,{})}
+  if(id===TEAMS.cur){TEAMS.cur=TEAMS.list[0].id;await kvSet('teams',TEAMS);await teamLoad(TEAMS.cur);
+    Object.assign(S,{liveF:null,lpl:'',lsum:'',ateam:'own',svSel:{},cf:null,bimp:null});S.tflash=was+' was deleted. Now on '+tLabel(curTeam())+'.';if(location.hash==='#teams')render();else location.hash='teams'}
+  else{await kvSet('teams',TEAMS);S.tflash=was+' was deleted.';render()}}
 /* ---------- derived ---------- */
 function surname(n){const w=String(n||'').trim().split(/\s+/);if(w.length<2)return w[0]||'';let i=w.length-1;
   while(i>1&&/^(o'?|ó|ò|ui|uí|ua|mac|mc|mag|nic|ní|ni|de|di|du|da|del|della|van|von|der|den|le|la|st\.?|san|bin|ben|al|el)$/i.test(w[i-1].replace(/[’`]/g,"'")))i--;
@@ -350,7 +385,7 @@ function resOf(f){if(f.fg===''||f.fg==null||f.ag===''||f.ag==null)return null;co
 /* ---------- views ---------- */
 const V={};
 function sampleBanner(){const any=COLS.some(c=>T[c].some(x=>x.sample));return any?`<div class="banner"><b>Sample squad loaded</b><span class="muted">Names and results are made up so you can try things out.</span><span style="flex:1"></span><button class="btn ghost" data-a="clearSample">Clear sample data</button></div>`:''}
-function noteBanner(){return (S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:'')+(['live','fixtures'].includes(view())?installCard():'')}
+function noteBanner(){return (S.note?`<div class="banner"><span>${esc(S.note)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="noteOk">OK</button></div>`:'')+(S.svflash?`<div class="banner"><span>${S.svflash}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="svOk">OK</button></div>`:'')+(['fixtures','teams'].includes(view())?installCard():'')}
 function emptySquad(){return `<div class="head"><h2>Squad</h2></div><div class="card empty"><h3 style="font-size:28px;color:var(--ink)">No players yet</h3><p>A squad is optional. Without one you tap squad numbers. Add your players and their numbers and surnames show on the tag buttons, so summaries, maps and Sideline View show who did what.</p><button class="btn" data-a="addPlayer">Add player</button><button class="btn ghost" data-a="sqImport">Import from a spreadsheet</button></div>`}
 
 V.squad=()=>{
@@ -367,12 +402,12 @@ const dOf=ms=>{const d=new Date(ms);return d.getFullYear()+'-'+pad(d.getMonth()+
 V.fixtures=()=>{
   const t=today(),all=[...T.fixtures].sort((a,b)=>((b.date||'')+(b.time||'')).localeCompare((a.date||'')+(a.time||''))),up=all.filter(f=>f.date>=t).reverse(),past=all.filter(f=>f.date<t);
   const row=f=>{const m=liveDoc(f.id),sc=m?liveScore(m):null,x=resOf(f);
-    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:12em"><b>v ${esc(f.opp)}</b> <span class="muted small">${esc(f.ha||'')}</span><div class="small muted">${fD(f.date)}${f.time?' · '+esc(f.time):''}${f.comp?' · '+esc(f.comp):''}${f.venue?' · '+esc(f.venue):''}</div>
+    return `<div class="li" style="cursor:default;flex-wrap:wrap"><div style="flex:1;min-width:12em"><b>${esc(fixLabel(f))}</b> ${f.oneoff?'<span class="chip">One-off</span>':`<span class="muted small">${esc(f.ha||'')}</span>`}<div class="small muted">${fD(f.date)}${f.time?' · '+esc(f.time):''}${f.comp?' · '+esc(f.comp):''}${f.venue?' · '+esc(f.venue):''}</div>
      <div class="small">${m?`${m.ev.length} tag${m.ev.length===1?'':'s'} · ${esc(sc[0].txt)} – ${esc(sc[1].txt)}${m.sentAt?` · <span class="s-ok">sent to Sideline View ${fD(dOf(m.sentAt))}</span>`:''}`:x?`Result ${score(f.fg,f.fp)} – ${score(f.ag,f.ap)} · not tagged`:'<span class="muted">Not tagged yet</span>'}</div></div>
-     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" style="min-height:40px" data-a="goTag" data-id="${esc(f.id)}">${m?'Open':'Tag live'}</button>${m&&m.ev.length?`<button class="btn ghost" style="min-height:40px" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`:''}<button class="btn ghost" style="min-height:40px" data-a="editFix" data-id="${esc(f.id)}">Edit</button></div></div>`};
+     <div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn" style="min-height:40px" data-a="goTag" data-id="${esc(f.id)}">${m?'Open':'Tag live'}</button>${m&&m.ev.length&&!m.oneoff?`<button class="btn ghost" style="min-height:40px" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`:''}<button class="btn ghost" style="min-height:40px" data-a="editFix" data-id="${esc(f.id)}">Edit</button></div></div>`};
   const sec=(h,l)=>l.length?`<h3 style="font-size:24px;margin-bottom:10px">${h}</h3><div class="card" style="padding:4px 12px;margin-bottom:22px"><div class="list">${l.map(row).join('')}</div></div>`:'';
-  return startList()+`<div class="head"><h2>Matches</h2><span class="sp"></span><button class="btn" data-a="addFix">New match</button></div>
-   ${all.length?sec('Coming up',up)+sec('Played',past):`<div class="card empty"><h3 style="font-size:26px;color:var(--ink)">No matches yet</h3><p>Add the match you’re tagging. The opposition and the date are enough.</p><button class="btn" data-a="addFix">New match</button><button class="btn ghost" data-a="sample">Try it with a sample match</button></div>`}`;
+  return startList()+`<div class="head"><h2>Matches</h2><span class="sp"></span><button class="btn ghost" data-a="addOne">One-off game</button><button class="btn" data-a="addFix">New match</button></div>
+   ${all.length?sec('Coming up',up)+sec('Played',past):`<div class="card empty"><h3 style="font-size:26px;color:var(--ink)">No matches yet</h3><p>Add the match you’re tagging. The opposition and the date are enough. Tagging two other teams? Make it a one-off game.</p><button class="btn" data-a="addFix">New match</button><button class="btn ghost" data-a="addOne">One-off game</button><button class="btn ghost" data-a="sample">Try it with a sample match</button></div>`}`;
 };
 
 /* ---------- render ---------- */
@@ -684,7 +719,7 @@ function vLiveEv(s){
   return null}
 function vRunLive(raw){const m=vLiveM();if(!m)return null;const usN=m.teams[0].name,them=m.teams[1].name;
   let s=vColours(vNorm(raw));
-  squad().forEach(p=>{const nm=String(p.name||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9áéíóú ]/g,' ').trim().split(/\s+/);const sur=nm[nm.length-1];
+  (isOneoff(m)?[]:squad()).forEach(p=>{const nm=String(p.name||'').toLowerCase().replace(/[’']/g,'').replace(/[^a-z0-9áéíóú ]/g,' ').trim().split(/\s+/);const sur=nm[nm.length-1];
     if(sur&&sur.length>2&&!VRES.has(sur))s=s.replace(new RegExp(' '+(nm.length>1?'(?:'+nm[0]+' )?':'')+sur+' ','g'),' pid-'+p.id+' ')});
   s=s.replace(/ (please|now|ok|okay|and) /g,' ').replace(/\s+/g,' ');const has=re=>re.test(s);
   if(has(/ (stop listening|voice off|stop voice|mic off) /)){vStop();return'Voice off.'}
@@ -718,7 +753,7 @@ function vRunLive(raw){const m=vLiveM();if(!m)return null;const usN=m.teams[0].n
   let t=s.replace(/ cell-[a-f]\d+ /g,' ').replace(/ (45|4 5) entry /,' entry ').replace(/ (2|two) pointers? /g,' twopointer ').replace(/ 2 point /g,' twopointer ');
   let pl='';const pm=t.match(/ pid-(\S+) /);
   if(pm&&side==='us')pl=pm[1];else{const nm=t.match(/ (?:#|number )?(\d{1,2}) /);if(nm&&+nm[1]>=1&&+nm[1]<=30){const n=nm[1];
-    if(side==='us'){const p=squad().find(p=>String(p.num||'')===n);pl=p?p.id:'#'+n}else pl='#'+n}}
+    if(isOneoff(m)){const r=((m.roster||{})[side]||[]).find(x=>String(x.num)===n);pl=r&&r.name?'~'+r.name:'#'+n}else if(side==='us'){const p=squad().find(p=>String(p.num||'')===n);pl=p?p.id:'#'+n}else pl='#'+n}}
   if(k==='tol'&&dual&&ms&&ms!=='both')return'In dual tagging, only tag the turnovers your team wins. Your partner tags this one as a turnover won.';
   const free=/ (from a free|free kick|from the free|free|placed ball|mark) /.test(s)&&LEV[k][1]==='shot';
   let arcNote='';if(loc&&!isStick()){const want=arcFor(k)||aw,sn=arcSnap(loc,want);if(sn.ok)loc=sn.loc;else if(k==='point'){k='two';loc=arcSnap(loc,'out').loc;arcNote=' '+loc.lab+' is outside the arc, so it counts as 2.'}else if(k==='two')arcNote=' Check: '+loc.lab+' is inside the arc.'}
@@ -728,7 +763,7 @@ function vRunLive(raw){const m=vLiveM();if(!m)return null;const usN=m.teams[0].n
   if(e0&&(loc||vUttT!=null)){const mm=JSON.parse(JSON.stringify(m2)),e=mm.ev.find(x=>x.at===e0.at&&x.k===e0.k);
     if(loc){e.x=loc.x;e.y=loc.y;S.lplace=false}if(vUttT!=null&&vUttT<=e.t&&e.t-vUttT<15)e.t=vUttT;liveSave(mm)}
   const ask=!loc&&S.lplace;if(S.lplace){S.lplace=false;render()}
-  const P0=pl&&!pl.startsWith('#')?P(pl):null;
+  const P0=pl&&!pl.startsWith('#')&&!pl.startsWith('~')?P(pl):null;if(pl.startsWith('~'))pl=pl.slice(1);
   return (LEV[k][0]+(free?' (free)':''))+' · '+(side==='us'?usN:them)+(pl?' · '+(P0?P0.name:pl):'')+(loc?' · '+loc.lab:'')+'.'+arcNote+(ask?' Say a square to place it.':'')}
 function vHelpLive(){const r=(a,c)=>`<tr><td><b>${a}</b></td><td>${c}</td></tr>`;
   $('#mdl').innerHTML=`<div class="mod vc-vhelp"><h3>Voice tagging</h3><p class="small muted" style="margin:0 0 10px">Say the action and the squad number. No team word means your team; for the opposition say “their” or their colour. Grid squares: A–F across from your left, 1–10 from your goal to theirs.</p>
@@ -1035,7 +1070,35 @@ function vidEvents(id){
 const OWN=()=>ATEAMS()[0];
 const fixList=()=>[...T.fixtures].sort((a,b)=>((a.date||'')+(a.time||'')).localeCompare((b.date||'')+(b.time||'')));
 function pickFix(key){const fs=fixList();if(!fs.length)return null;let f=fs.find(x=>x.id===S[key]);if(!f){const t=today();f=fs.find(x=>x.date>=t)||fs[fs.length-1];S[key]=f.id}return f}
-const fixOpts=cur=>fixList().map(f=>`<option value="${esc(f.id)}" ${f.id===cur?'selected':''}>${esc(fD(f.date)+' · v '+f.opp+(f.comp?' ('+f.comp+')':''))}</option>`).join('');
+const fixOpts=cur=>fixList().map(f=>`<option value="${esc(f.id)}" ${f.id===cur?'selected':''}>${esc(fD(f.date)+' · '+fixLabel(f)+(f.comp?' ('+f.comp+')':''))}</option>`).join('');
+/* ---------- one-off games: any two teams, players typed in or just numbers ---------- */
+function rosterParse(txt){return String(txt||'').split(/\n|;/).map(l=>l.trim()).filter(Boolean).map(l=>{const x=l.match(/^#?(\d{1,2})(?:\s*[.):\-–]\s*|\s+|$)(.*)$/);return x?{num:x[1],name:x[2].trim()}:{num:'',name:l}}).filter(r=>r.num||r.name).slice(0,40)}
+const fixHome=f=>f&&f.oneoff?(f.home||'Home team'):OWN()[1];
+const fixLabel=f=>f.oneoff?`${f.home||'Home team'} v ${f.opp}`:'v '+f.opp;
+const isOneoff=m=>!!(m&&m.oneoff);
+const rosterOf=(m,f,side)=>m&&m.roster?(m.roster[side]||[]):rosterParse(f&&f[side==='us'?'rosterH':'rosterA']);
+const OF=[{k:'home',l:'Home team',req:1},{k:'opp',l:'Away team',req:1},{k:'date',l:'Date',t:'date',req:1,def:today()},{k:'time',l:'Throw-in',t:'time'},{k:'comp',l:'Competition',ph:'e.g. Junior B championship'},{k:'venue',l:'Venue'},
+ {k:'rosterH',l:'Home players (optional). One per line: number then name, e.g. 7 Seán Murphy. Leave empty to tag by number.',t:'textarea',w:1},{k:'rosterA',l:'Away players (optional). Same again, or leave empty to tag by number.',t:'textarea',w:1}];
+function oneoffSave(f,o){save('fixtures',o);const m=liveDoc(f.id);if(!m||!f.oneoff)return;const m2=JSON.parse(JSON.stringify(m)),uo=m2.teams[0].name,to=m2.teams[1].name,un=o.home||'Home team',tn=o.opp;
+  const nm=x=>x===uo?un:x===to?tn:x;m2.ev=m2.ev.map(e=>({...e,tm:nm(e.tm),...(e.win?{win:nm(e.win)}:{})}));m2.teams=[{name:un,tid:''},{name:tn,tid:''}];m2.roster={us:rosterParse(o.rosterH),them:rosterParse(o.rosterA)};m2.date=o.date;m2.comp=o.comp||'';save('matches',m2)}
+/* ---------- quick start: two names and go ---------- */
+const realClub=()=>CLUB.set&&clubDoc().name!=='One-off games';
+function quickStart(f){const set=realClub(),one=!!S.qsOne,q=S.qsv||(S.qsv={us:'',opp:'',home:'',away:'',code:CODE()});
+  return `<form class="card qs" id="qsf" autocomplete="off"><h2 style="font-size:clamp(28px,6vw,38px)">${set?'Tag a match':'Tag a match in seconds'}</h2>
+   <p class="muted" style="margin:6px 0 14px">${one?'Two other teams? Type both names, then start.':set?`Your team: <b>${esc(CLUB.short)}</b> · <a href="#teams">switch team</a>. Type the opposition and start.`:'Type the two teams and start. Players, colours and the rest are optional, for later.'}</p>
+   <div class="fields">${one?`<div><label for="qs_home">Home team</label><input id="qs_home" data-qs="home" value="${esc(q.home)}" placeholder="e.g. Kilmeen"></div><div><label for="qs_away">Away team</label><input id="qs_away" data-qs="away" value="${esc(q.away)}" placeholder="e.g. Dohenys"></div>`
+     :`${set?'':`<div><label for="qs_us">Your team</label><input id="qs_us" data-qs="us" value="${esc(q.us)}" placeholder="e.g. Ballymore"></div>`}<div class="${set?'w':''}"><label for="qs_opp">Opposition</label><input id="qs_opp" data-qs="opp" value="${esc(q.opp)}" placeholder="e.g. Glenfinn"></div>`}</div>
+   ${set&&!one?'':`<div class="lsec">Code</div><div class="vf" role="group" aria-label="Code">${Object.entries(CODES).map(([k,v])=>`<button type="button" class="chipb ${(q.code||'football')===k?'on':''}" data-a="qsCode" data-id="${k}" aria-pressed="${(q.code||'football')===k}">${v}</button>`).join('')}</div>`}
+   ${S.qsErr?`<p class="small s-out" role="alert" style="margin:8px 0 0">${esc(S.qsErr)}</p>`:''}
+   <button class="btn qsgo" style="width:100%;min-height:58px;font-size:20px;margin-top:14px">Start tagging</button>
+   <p class="small" style="margin:12px 0 0;display:flex;gap:4px 12px;flex-wrap:wrap"><button type="button" class="lnkb" data-a="qsOne">${one?'Tagging your own team? Go back':'Tagging two other teams? One-off game'}</button>${f&&S.qs?'<button type="button" class="lnkb" data-a="qsX">Cancel</button>':''}</p></form>`}
+function qsGo(){const q=S.qsv||{},one=!!S.qsOne,set=realClub(),t=v=>String(v||'').trim();S.qsErr='';
+  if(one&&(!t(q.home)||!t(q.away))){S.qsErr='Type both team names.';render();return}
+  if(!one&&!set&&!t(q.us)){S.qsErr='Type your team’s name.';render();const i=$('#qs_us');if(i)i.focus();return}
+  if(!one&&!t(q.opp)){S.qsErr='Type the opposition.';render();const i=$('#qs_opp');if(i)i.focus();return}
+  if(!CLUB.set||(!one&&!set)){const nm=one?'One-off games':t(q.us),d=clubDoc();save('settings',{...d,id:'club',name:nm,team:d.team||'',short:one?'One-off':nm,c1:d.c1||'#0a6a38',code:q.code||d.code||'football'})}
+  const id=uid();save('fixtures',one?{id,oneoff:true,home:t(q.home),opp:t(q.away),date:today()}:{id,opp:t(q.opp),date:today()});
+  S.liveF=id;S.qs=false;S.qsOne=false;S.qsv=null;S.lt='us';S.lpl='';A.liveStart('single');window.scrollTo(0,0)}
 /* ---------- live match tagging ---------- */
 const liveDoc=fid=>T.matches.find(m=>m.live&&m.fid===fid);
 const LEV={point:['Point','shot'],two:['2-pointer','shot'],goal:['Goal','shot'],wide:['Wide','shot'],short:['Short / saved','shot'],tow:['Turnover won','tow'],tol:['Turnover lost','tol'],fc:['Foul (free conceded)','fc'],kow:['Kickout won','ko'],kol:['Kickout lost','ko'],e45:['45 entry','e45'],yc:['Yellow card','yc'],rc:['Red card','rc']}
@@ -1045,21 +1108,21 @@ function clockSecs(m){const c=m.clock||{};return Math.floor((c.base||0)+(c.run&&
 function liveScore(m){const u=m.teams[0].name,o=m.teams[1].name;return[mScore(m,u),mScore(m,o)]}
 V.live=()=>{
   const f=pickFix('liveF');
-  if(!f)return startList()+`<div class="head"><h2>Live match tagging</h2></div><div class="card empty"><h3 style="font-size:26px;color:var(--ink)">No match yet</h3><p>Add the match you’re tagging. The opposition and the date are enough.</p><button class="btn" data-a="addFix">New match</button><button class="btn ghost" data-a="sample">Try it with a sample match</button></div>`;
-  const m=liveDoc(f.id),usN=OWN()[1];
-  const head=`<div class="head"><h2>Live match tagging</h2><span class="sp"></span><select id="livefix" aria-label="Fixture" style="width:auto;max-width:100%">${fixOpts(f.id)}</select></div>`;
-  if(!m)return head+`<div class="card empty"><h3 style="font-size:26px;color:var(--ink)">${esc(usN)} v ${esc(f.opp)}</h3><p>Tag scores, wides, kickouts, turnovers and frees as they happen. The game then appears in Analysis with shot maps, kickout trends and key players, the same as an imported XML.</p><div class="lstart"><button class="btn" data-a="liveStart" data-id="single"><b>Start tagging</b><span>This phone tags both teams</span></button></div></div>`;
+  if(!f||S.qs)return quickStart(f);
+  const m=liveDoc(f.id),usN=m?m.teams[0].name:fixHome(f);
+  const head=`<div class="head"><h2>Live match tagging</h2><span class="sp"></span><button class="btn ghost" data-a="qsNew">+ New match</button><select id="livefix" aria-label="Fixture" style="width:auto;max-width:100%">${fixOpts(f.id)}</select></div>`;
+  if(!m)return head+`<div class="card empty"><h3 style="font-size:26px;color:var(--ink)">${esc(usN)} v ${esc(f.opp)}</h3>${f.oneoff?'<p>A one-off game between any two teams. Players are the ones you typed in, or just numbers. It has its own summaries, maps and report, and isn’t counted in your team’s Analysis.</p>':'<p>Tag scores, wides, kickouts, turnovers and frees as they happen. The game then appears in Analysis with shot maps, kickout trends and key players, the same as an imported XML.</p>'}<div class="lstart"><button class="btn" data-a="liveStart" data-id="single"><b>Start tagging</b><span>This phone tags both teams</span></button></div></div>`;
   const dual=m.mode==='dual',mySide=tagSide(m);
   if(dual&&!mySide)return head+`<div class="card lpick"><h3 style="font-size:24px">Dual tagging: which team are you tagging?</h3><p class="small muted">Each phone tags one team. Tags from both phones are combined for the score, summaries and maps.</p><div class="lstart"><button class="btn" data-a="lmySide" data-id="us"><b>${esc(usN)}</b><span>Our team</span></button><button class="btn" data-a="lmySide" data-id="them" style="background:#1f5fbf"><b>${esc(m.teams[1].name)}</b><span>The opposition</span></button><button class="btn ghost" data-a="lmySide" data-id="both"><b>Both teams</b><span>If the other tagger isn't here</span></button></div><p class="small" style="margin-top:10px"><button class="lnkb" data-a="lmode" data-id="single">Switch this game to single tagger</button></p></div>`;
   const [a,b]=liveScore(m),them=m.teams[1].name,side=dual&&mySide!=='both'?mySide:(S.lt||'us'),tm=side==='us'?usN:them,c=m.clock||{},half=c.half||1;
   const sel=T.selections.find(x=>x.id===f.id),ids=sel?[...Object.entries(sel.slots||{}).sort((x,y)=>x[0]-y[0]).map(x=>x[1]),...(sel.subs||[])]:squad().map(p=>p.id);
   const disc=discOf(m,tm),badge=n=>{const d=disc[n];if(!d)return'';return `${d.f?`<em class="fb" title="${d.f} foul${d.f===1?'':'s'}">${d.f}</em>`:''}${d.card?`<i class="cb ${d.card}" title="${d.card==='r'?'Sent off':'On a yellow'}"></i>`:''}`};
-  const chips=side==='us'&&ids.length?ids.map(P).filter(Boolean).map(p=>`<button class="pchip ${S.lpl===p.id?'on':''}${disc[p.name]&&disc[p.name].card==='r'?' off':''}" data-a="lpl" data-id="${esc(p.id)}" title="${esc(p.name)}">${esc(p.num||'?')}<span>${esc(surname(p.name))}</span>${badge(p.name)}</button>`).join('')
+  const ro=isOneoff(m)?rosterOf(m,f,side):null;const chips=ro&&ro.length?ro.map(r=>{const id=r.name?'~'+r.name:'#'+r.num,key=r.name||'#'+r.num;return `<button class="pchip ${S.lpl===id?'on':''}${disc[key]&&disc[key].card==='r'?' off':''}" data-a="lpl" data-id="${esc(id)}" title="${esc(key)}">${esc(r.num||'–')}${r.name?`<span>${esc(surname(r.name))}</span>`:''}${badge(key)}</button>`}).join(''):side==='us'&&!ro&&ids.length?ids.map(P).filter(Boolean).map(p=>`<button class="pchip ${S.lpl===p.id?'on':''}${disc[p.name]&&disc[p.name].card==='r'?' off':''}" data-a="lpl" data-id="${esc(p.id)}" title="${esc(p.name)}">${esc(p.num||'?')}<span>${esc(surname(p.name))}</span>${badge(p.name)}</button>`).join('')
     :Array.from({length:15},(_,i)=>`<button class="pchip ${S.lpl==='#'+(i+1)?'on':''}${disc['#'+(i+1)]&&disc['#'+(i+1)].card==='r'?' off':''}" data-a="lpl" data-id="#${i+1}">${i+1}${badge('#'+(i+1))}</button>`).join('');
   const last=[...m.ev].filter(e=>isMine(m,e)).sort((x,y)=>(x.at||0)-(y.at||0)).reverse().find(e=>e.x==null&&!NOPLACE.includes(e.k));
   const dots=m.ev.filter(e=>e.x!=null).map(e=>{const us=e.tm===usN,col=e.k==='shot'?(PTS[e.o]?(us?'#1fd17a':'#ff5a5a'):'#ffd23f'):e.k==='ko'?'#6aa5ff':e.k==='e45'?'#c58cff':'#fff';return `<circle cx="${e.x}" cy="${e.y}" r="${e.k==='shot'?1.7:1.3}" fill="${col}" stroke="#0b2a17" stroke-width=".35"${e.k==='shot'&&!PTS[e.o]?' fill-opacity=".85"':''}/>`}).join('');
   const lab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+(e.src==='Free'?' (free)':''):e.k==='ko'?'Kickout '+(e.win===e.tm?'won':'lost'):ELAB[e.k]||e.k;
-  const ask=askWhere(),plName=S.lpl?(S.lpl.startsWith('#')?S.lpl:((P(S.lpl)||{}).name||'')):'';
+  const ask=askWhere(),plName=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):((P(S.lpl)||{}).name||'')):'';
   const hint=e=>e.k==='shot'?'Tap where the shot was taken.':e.k==='ko'?'Tap where the kickout landed.':'Tap where it happened.';
   const sheet=S.lplace&&last?`<div class="lsheet" role="dialog" aria-modal="true" aria-label="Place on the pitch"><div class="lsheet-in">
      <div class="lsheet-h"><div style="flex:1;min-width:0"><div class="small muted">Where on the pitch?</div><b style="font-size:19px">${esc(lab(last))}</b> <span class="small muted">${esc(last.tm)}${last.pl?' · '+esc(last.pl):''}</span></div><button class="btn ghost" data-a="lundo">Undo</button><button class="btn" data-a="lskip">Skip</button></div>
@@ -1073,9 +1136,9 @@ V.live=()=>{
      <div class="lrst"><button type="button" data-a="lrstClock">Reset clock</button><button type="button" data-a="lrstScore">Reset score</button></div></div>
      <div style="text-align:right"><div class="small muted">${esc(them)}</div><b class="cond">${b.txt}</b></div>
      <div class="sumrow"><button class="btn ${half===1&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ht">Half-time summary</button><button class="btn ${half===2&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ft">Full-time summary</button><button class="btn ghost sumb" data-a="ltalGo">Live stats ↓</button></div></div>
-   <div class="card ltag ${side==='us'?'us':'opp'}">${dual?`<div class="ldual">Dual tagging · you're tagging <b>${mySide==='both'?'both teams':esc(side==='us'?usN:them)}</b>${tip('dual')}<button class="lnkb" data-a="lmySide" data-id="">Change</button></div>`:''}${dual&&mySide!=='both'&&xGet('dualRuleHide')!=='1'?`<div class="drule" role="note"><div class="drh"><b>Dual tagging: what this phone tags</b><button type="button" class="lnkb" data-a="dualRuleHide">Hide</button></div><p>Tag what <b>${esc(side==='us'?usN:them)}</b> does with the ball: scores, wides, shorts, 45 entries, ${esc(side==='us'?usN:them)}’s own kickouts (won or lost) and the turnovers ${esc(side==='us'?usN:them)} <b>wins</b>. Also tag the frees and cards ${esc(side==='us'?usN:them)} gives away.</p><p>Never tag the same moment as your partner. The app works out the other team’s side automatically.</p></div>`:''}${!dual||mySide==='both'?`<div class="ltabs${S.lsw&&Date.now()-S.lsw<1500?' lsw':''}"><button class="ltab ${side==='us'?'on':''}" data-a="lside" data-id="us">${esc(usN)}</button><button class="ltab opp ${side==='them'?'on':''}" data-a="lside" data-id="them">${esc(them)}</button></div>`:''}
+   <div class="card ltag ${side==='us'?'us':'opp'}">${xGet('hint1')==='1'?'':`<div class="drule" role="note"><div class="drh"><b>How to tag</b><button type="button" class="lnkb" data-a="hint1">Got it</button></div><p>1. Tap the team with the ball.<br>2. Tap the player’s number if you know it (you can skip this).<br>3. Tap what happened.</p><p>If the pitch pops up, tap where it happened or tap Skip. Made a mistake? Tap Undo.</p></div>`}${dual?`<div class="ldual">Dual tagging · you're tagging <b>${mySide==='both'?'both teams':esc(side==='us'?usN:them)}</b>${tip('dual')}<button class="lnkb" data-a="lmySide" data-id="">Change</button></div>`:''}${dual&&mySide!=='both'&&xGet('dualRuleHide')!=='1'?`<div class="drule" role="note"><div class="drh"><b>Dual tagging: what this phone tags</b><button type="button" class="lnkb" data-a="dualRuleHide">Hide</button></div><p>Tag what <b>${esc(side==='us'?usN:them)}</b> does with the ball: scores, wides, shorts, 45 entries, ${esc(side==='us'?usN:them)}’s own kickouts (won or lost) and the turnovers ${esc(side==='us'?usN:them)} <b>wins</b>. Also tag the frees and cards ${esc(side==='us'?usN:them)} gives away.</p><p>Never tag the same moment as your partner. The app works out the other team’s side automatically.</p></div>`:''}${!dual||mySide==='both'?`<div class="ltabs${S.lsw&&Date.now()-S.lsw<1500?' lsw':''}"><button class="ltab ${side==='us'?'on':''}" data-a="lside" data-id="us">${esc(usN)}</button><button class="ltab opp ${side==='them'?'on':''}" data-a="lside" data-id="them">${esc(them)}</button></div>`:''}
     <div class="lvoice"><button class="btn ${S.voice?'':'ghost'} lvb" data-a="voice" aria-pressed="${!!S.voice}">${ico('mic')}<span>${S.voice?'Voice on':'Voice tagging'}</span></button><button class="btn ${S.grid?'':'ghost'} lvb" data-a="gridT" aria-pressed="${!!S.grid}">${ico('grid')}<span>Grid</span></button></div>${vBar()}<div class="lwho">Tagging for <b>${esc(tm)}</b>${plName?` · <b>${esc(plName)}</b> <button class="lx" data-a="lpl" data-id="${esc(S.lpl)}" aria-label="Clear player">✕</button>`:''}</div>
-    <div class="lsec">Player <span class="muted">(optional, tap before the action)</span></div><div class="pchips">${chips}</div>
+    <div class="lsec">Player <span class="muted">(optional, tap before the action)</span>${isOneoff(m)?` <button class="lnkb" data-a="editFix" data-id="${esc(f.id)}">Edit teams and players</button>`:''}</div><div class="pchips">${chips}</div>
     <div class="lsec">Shots ${tip('shots')}</div>
     <div class="lgrid">${codeShots().map(k=>`<button class="lbtn ${PTS[k]?'sc':'ms'}" data-a="lev" data-id="${k}">${LEV[k][0]}</button>`).join('')}
      <button class="lbtn tog ${S.lfree?'on':''}" data-a="lfree" aria-pressed="${!!S.lfree}">${S.lfree?'✓ ':''}From a free</button></div>
@@ -1089,9 +1152,9 @@ V.live=()=>{
     <p class="small" style="margin:4px 0 6px">${last?`Tap the pitch to place: <b>${esc(lab(last))}</b> · ${esc(last.tm)}${last.pl?' · '+esc(last.pl):''}`:(m.ev.length?'Everything tagged so far is placed.':'Tag something, then tap where it happened. Shots: where taken. Kickouts: where they landed.')}</p>
     <div id="lpitch">${pitchFull(dots,'Live pitch').replace('</svg>',vLiveGrid()+'</svg>')}</div><div class="legend small"><span><i style="background:#1fd17a"></i>${esc(usN)} score</span><span><i style="background:#ff5a5a"></i>${esc(them)} score</span><span><i style="background:#ffd23f"></i>Wide / short</span><span><i style="background:#6aa5ff"></i>Kickout landing</span><span><i style="background:#c58cff"></i>45 entry</span><span><i style="background:#fff;border:1px solid #999"></i>Turnover / foul</span></div></div>
    ${liveTally(m)}
-   <div class="card"><div class="lloghd"><h3 style="font-size:20px">Log · ${m.ev.length}</h3><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="lundo" ${m.ev.length?'':'disabled'}>Undo last</button><button class="btn ghost" data-a="xmlOut" data-id="${esc(m.id)}" ${m.ev.length?'':'disabled'}>Export XML</button><button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}" ${m.ev.length?'':'disabled'}>Send to Sideline View</button><button class="btn" data-a="lfinish">Save score to fixture</button></div>
+   <div class="card"><div class="lloghd"><h3 style="font-size:20px">Log · ${m.ev.length}</h3><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="lundo" ${m.ev.length?'':'disabled'}>Undo last</button><button class="btn ghost" data-a="xmlOut" data-id="${esc(m.id)}" ${m.ev.length?'':'disabled'}>Export XML</button>${isOneoff(m)?'':`<button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}" ${m.ev.length?'':'disabled'}>Send to Sideline View</button>`}<button class="btn" data-a="lfinish">Save score to fixture</button></div>
     <div class="list">${[...m.ev].map((e,i)=>({e,i})).reverse().slice(0,40).map(({e,i})=>`<div class="li" style="cursor:default;padding:6px 0"><span class="vt" style="width:4.2em">${e.per==='2'?'2H':'1H'} ${mmss(e.t||0)}</span><div style="flex:1;min-width:0"><b>${esc(lab(e))}</b> <span class="small muted">${esc(e.tm)}${e.pl?' · '+esc(e.pl):''}${e.x!=null?' · placed':''}</span></div>${isMine(m,e)?`<button class="btn ghost" style="min-height:36px" data-a="ldel" data-id="${i}">Remove</button>`:'<span class="small muted" style="white-space:nowrap">other tagger</span>'}</div>`).join('')||'<p class="muted small">Nothing tagged yet.</p>'}</div>
-    <p class="small muted" style="margin:8px 0 0">Tagged games appear in Analysis for ${esc(usN)}${m.teams[1].tid?' and '+esc(them):''}. Send a game to Sideline View to add it to your team’s app.</p></div>
+    <p class="small muted" style="margin:8px 0 0">${isOneoff(m)?'One-off games aren’t counted in Analysis or sent to Sideline View. Use the summaries, the PDF report or Export XML.':`Tagged games appear in Analysis for ${esc(usN)}${m.teams[1].tid?' and '+esc(them):''}. Send a game to Sideline View to add it to your team’s app.`}</p></div>
    </div>${sheet||toast}${S.lsum?sumHTML(f,m,S.lsum):''}`;
 };
 function lToast(txt,act){const at=Date.now();S.ltoast={txt,at,act};setTimeout(()=>{if(S.ltoast&&S.ltoast.at===at){S.ltoast=null;if(view()==='live')render()}},6000)}
@@ -1149,7 +1212,7 @@ V.club=()=>{const d=clubDoc();
     <input id="cf_${k}" type="file" accept="image/*" data-cimg="${k}" class="vh">
     ${k!=='crest'?`<label class="cbg"><input type="checkbox" data-a="cfBg" data-id="${k}" ${(S.cbg||{})[k]===false?'':'checked'}> Remove a plain background from the photo</label>`:''}</div></div>`;
   return `<div class="head"><h2>${CLUB.set?'Club settings':'Set up your club'}</h2></div>
-   ${CLUB.set?'':`<div class="banner"><span>Welcome! Add your club’s name, colour, crest and jerseys to get started. You can change any of this later under <b>Club settings</b>.</span></div>`}
+   ${CLUB.set?'':`<div class="banner"><span>${TEAMS.list.length>1?'New team: add its club name, colour and crest. <a href="#teams">Back to teams</a>':'Welcome! Add your club’s name, colour and crest to get started. You can change any of this later under <b>Club settings</b>. Tagging for several teams? Add them under <b>Teams</b>.'}${'' }</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="cfSkip">Skip: I only tag one-off games</button><span hidden>${''}</span></div>`}
    ${S.cflash?`<div class="banner"><span>${esc(S.cflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="cfOk">OK</button></div>`:''}
    <div class="grid g2"><div class="card"><h3>Your club</h3>
      <div class="fld"><label for="cf_name">Club name</label><input id="cf_name" data-cf="name" value="${esc(f.name)}" placeholder="e.g. CLG Baile an Mhuilinn" autocomplete="off"></div>
@@ -1346,7 +1409,7 @@ function sumHTML0(f,m,kind){
    <div class="card"><h3>Scoring by 10 minutes</h3><p class="small muted" style="margin:0 0 4px">${esc(usN)} on top, ${esc(them)} below.</p>${blocks}</div>`}
    <div class="card"><h3>Coach’s notes</h3><textarea id="lsnotes" placeholder="${kind==='ht'?'What we change for the 2nd half…':'What we take from this game…'}" ${readOnly?'disabled':''}>${esc(m[notesKey]||'')}</textarea></div>
    ${S.lsumTxt?`<div class="card"><p class="small">Copying isn’t allowed here. Select the text and copy it.</p><textarea class="bkt" readonly>${esc(sumText(f,m,kind))}</textarea></div>`:''}
-   ${S.repMsg?`<p class="small" role="status">${esc(S.repMsg)}</p>`:''}<div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-a="lsumCopy">${S.lsumCopied?'Copied':'Copy summary'}</button>${waBtn(sumText(f,m,kind))}${kind==='ft'?`<button class="btn ghost" data-a="matchPdf" ${S.repBusy?'disabled':''}>${S.repBusy?'Making PDF…':'Match report (PDF)'}</button><button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`:''}<button class="btn" data-a="lsumX">Back to tagging</button></div>
+   ${S.repMsg?`<p class="small" role="status">${esc(S.repMsg)}</p>`:''}<div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-a="lsumCopy">${S.lsumCopied?'Copied':'Copy summary'}</button>${waBtn(sumText(f,m,kind))}${kind==='ft'?`<button class="btn ghost" data-a="matchPdf" ${S.repBusy?'disabled':''}>${S.repBusy?'Making PDF…':'Match report (PDF)'}</button>${isOneoff(m)?'':`<button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`}`:''}<button class="btn" data-a="lsumX">Back to tagging</button></div>
   </div></div>`}
 function sumText(f,m,kind){const usN=m.teams[0].name,them=m.teams[1].name,pers=kind==='ht'?['1']:['1','2'],s=sumStats(m,pers),s1=kind==='ft'?sumStats(m,['1']):null,U=s.us,O=s.them;
   const L=[`${kind==='ht'?'HALF-TIME':'FULL-TIME'} SUMMARY · ${usN} v ${them} · ${fD(f.date)}`,`${usN} ${U.txt} (${U.t})  ${them} ${O.txt} (${O.t})`+(s1?`  ·  HT ${s1.us.txt}–${s1.them.txt}`:''),''];
@@ -1362,15 +1425,20 @@ document.addEventListener('click',e=>{const s=e.target.closest('#lpitch svg, #lp
 /* ---------- backup ---------- */
 const APPKEY='sideline-tagger',SVKEEP=['players','fixtures','oppteams','settings'];let BKNAME='Team';
 const BLAB={players:'Players',fixtures:'Matches',matches:'Tagged and imported games',oppteams:'Opposition teams',videos:'Videos',results:'Results',settings:'Club settings'};
-function backupObj(){const data={};COLS.forEach(c=>data[c]=JSON.parse(JSON.stringify(T[c])));return{app:APPKEY,format:1,exported:new Date().toISOString(),data}}
-async function doExport(){const txt=JSON.stringify(backupObj()),fn=BKNAME+' backup '+today()+'.json';
-  if(dlNs){try{await dlNs.save({filename:fn,data:txt});S.bflash='Backup saved. Check your Downloads folder.'}catch(e){const c=e&&e.code;S.bflash=c==='declined'?'Download cancelled.':c==='rate_limited'?'A download is already waiting for you to confirm.':'Downloads aren’t available here. Use Copy backup instead.'}render();return}
-  try{const u=URL.createObjectURL(new Blob([txt],{type:'application/json'}));const a=document.createElement('a');a.href=u;a.download=BKNAME+' backup '+today()+'.json';document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000);
-    S.bflash='Backup downloaded. Check your Downloads folder. If no file appeared, use Copy backup instead.'}
-  catch(e){S.bflash='Downloads aren’t allowed here. Use Copy backup instead.'}render()}
-async function doCopy(){try{await navigator.clipboard.writeText(JSON.stringify(backupObj()));S.bflash='Backup copied. Paste it into Import on another phone, or into a text file saved as .json.'}
-  catch(e){S.bshow=1;S.bflash='Copying isn’t allowed here. Select all the text in the box and copy it.'}render()}
+async function backupAll(){flushPending();await kvQ;const teams=[];
+  for(const t of TEAMS.list){const d=t.id===TEAMS.cur?curData():(await kvGet('data:'+t.id)||{});teams.push({meta:{...t},data:JSON.parse(JSON.stringify(d))})}
+  return{app:APPKEY,format:2,exported:new Date().toISOString(),cur:TEAMS.cur,teams}}
+async function doExport(){const txt=JSON.stringify(await backupAll()),fn='Tagger backup '+today()+'.json',r=await xDownload(fn,txt,'application/json');
+  S.bflash=r==='saved'||r==='zipped'?`Backup of ${TEAMS.list.length===1?'your team':'all '+TEAMS.list.length+' teams'} saved as ${fn}. Check your Downloads folder.`:r==='cancelled'?'Download cancelled.':'Downloads aren’t allowed here. Use Copy backup instead.';render()}
+async function doCopy(){const txt=JSON.stringify(await backupAll());try{await navigator.clipboard.writeText(txt);S.bflash='Backup copied. Paste it into Import on another phone, or into a text file saved as .json.'}
+  catch(e){S.bshow=txt;S.bflash='Copying isn’t allowed here. Select all the text in the box and copy it.'}render()}
+const okDoc=x=>x&&typeof x==='object'&&!Array.isArray(x)&&typeof x.id==='string'&&x.id&&x.id.length<200&&!/[\/]/.test(x.id);
 function readBackup(txt,name){let o;try{o=JSON.parse(txt)}catch(e){throw new Error('That isn’t a backup file. It couldn’t be read.')}
+  if(o&&o.app===APPKEY&&o.kind==='games')throw new Error('That’s a file of games for Sideline View, not a backup. Import it in Sideline View with Import from Tagger.');
+  if(o&&o.app===APPKEY&&Array.isArray(o.teams)){let n=0;const teams=o.teams.filter(t=>t&&t.meta&&typeof t.meta.id==='string'&&t.meta.id.length<100&&!/[\/]/.test(t.meta.id)&&t.data&&typeof t.data==='object').map(t=>{const docs={},counts={};
+      COLS.forEach(c=>{const v=Array.isArray(t.data[c])?t.data[c].filter(okDoc):[];docs[c]=v;counts[c]=v.length;n+=v.length});return{meta:t.meta,docs,counts,live:docs.matches.filter(m=>m.live&&(m.ev||[]).length).length}});
+    if(!teams.length||!n)throw new Error('That backup has no records in it.');
+    return{multi:true,teams,n,name:name||'Pasted backup',exported:o.exported||''}}
   if(!o||typeof o!=='object'||!o.data||typeof o.data!=='object')throw new Error('That file isn’t a backup from this app.');
   const fromSV=o.app==='sidelineview';if(o.app!==APPKEY&&!fromSV)throw new Error('That file isn’t a backup from this app or from Sideline View.');
   const docs={},counts={};let n=0;
@@ -1378,10 +1446,23 @@ function readBackup(txt,name){let o;try{o=JSON.parse(txt)}catch(e){throw new Err
   if(!n)throw new Error('That backup has no records in it.');
   return{docs,counts,n,name:name||'Pasted backup',exported:o.exported||'',fromSV}}
 function bkLoad(txt,name){try{S.bimp=readBackup(txt,name);S.bflash=''}catch(e){S.bimp=null;S.bflash=e.message}render()}
-async function doImport(){const b=S.bimp;if(!b||readOnly)return;S.bimp=null;S.bbusy=1;render();let n=0;
-  for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}
-  S.bbusy=0;S.bflash=n?`Imported ${n} record${n===1?'':'s'}.`:'Nothing to import: everything in that file is already here.';render()}
+async function doImport(){const b=S.bimp;if(!b||readOnly)return;S.bimp=null;S.bbusy=1;render();let n=0,added=0;
+  if(b.multi){flushPending();await kvQ;
+    for(const tb of b.teams){const id=tb.meta.id;let t=TEAMS.list.find(x=>x.id===id);if(!t){t={id,name:'',team:'',c1:'#0a6a38',created:Date.now()};TEAMS.list.push(t);added++}
+      if(id===TEAMS.cur){for(const c of COLS)for(const d of tb.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}}
+      else{const cur=await kvGet('data:'+id)||{};for(const c of COLS){const arr=Array.isArray(cur[c])?cur[c]:[];for(const d of tb.docs[c]){const i=arr.findIndex(x=>x.id===d.id);if(i>=0){if(JSON.stringify(arr[i])===JSON.stringify(d))continue;arr[i]=d}else arr.push(d);n++}cur[c]=arr}
+        await kvSet('data:'+id,cur);teamStats(t,cur)}}
+    await kvSet('teams',TEAMS)}
+  else for(const c of COLS)for(const d of b.docs[c]){const ex=T[c].find(x=>x.id===d.id);if(ex&&JSON.stringify(ex)===JSON.stringify(d))continue;save(c,d);n++}
+  S.bbusy=0;S.bflash=n?`Imported ${n} record${n===1?'':'s'}${added?`, including ${added} new team${added===1?'':'s'}`:''}.`:'Nothing to import: everything in that file is already here.';render()}
 const bflash=()=>S.bflash?`<div class="banner"><span>${esc(S.bflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="bOk">OK</button></div>`:'';
+V.teams=()=>{const list=[...TEAMS.list].sort((a,b)=>(a.id===TEAMS.cur?-1:b.id===TEAMS.cur?1:0)||tLabel(a).localeCompare(tLabel(b)));
+  return `${S.tflash?`<div class="banner"><span>${esc(S.tflash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="tOk">OK</button></div>`:''}<div class="head"><h2>Teams · ${TEAMS.list.length}</h2><span class="sp"></span><button class="btn" data-a="teamAdd">Add a team</button></div>
+  <p class="muted" style="margin:-6px 0 14px">Each team has its own club name, colours, squad, matches and analysis on this phone. Switch to a team before you tag its match.</p>
+  <div class="grid g2">${list.map(t=>{const cur=t.id===TEAMS.cur;return `<div class="card" style="display:flex;gap:12px;align-items:flex-start;${cur?'box-shadow:inset 0 0 0 2px var(--g)':''}"><span class="tdot" style="background:${/^#[0-9a-f]{6}$/i.test(t.c1||'')?t.c1:'#0a6a38'}" aria-hidden="true">${esc((tLabel(t)[0]||'?').toUpperCase())}</span>
+   <div style="flex:1;min-width:0"><b style="font-size:18px">${esc(tLabel(t))}</b>${cur?' <span class="chip s-ok">Current team</span>':''}<div class="small muted">${t.games||0} tagged game${t.games===1?'':'s'}${t.players?` · ${t.players} player${t.players===1?'':'s'}`:''}${t.last?' · last game '+fD(t.last):''}</div>
+   <div class="acts" style="margin-top:10px">${cur?`<a class="btn ghost" href="#live">Tag a match</a><a class="btn ghost" href="#club">Club settings</a>`:`<button class="btn" data-a="teamSw" data-id="${esc(t.id)}">Switch to this team</button>`}<button class="btn danger" data-a="teamDel" data-id="${esc(t.id)}">Delete</button></div></div></div>`}).join('')}</div>
+  <p class="small muted" style="margin-top:14px">Deleting a team removes its squad, matches and tags from this phone. Download a backup on the <a href="#data">Send &amp; backup</a> page first: it includes every team.</p>`};
 /* ---------- install on the phone ---------- */
 let instEv=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;try{render()}catch(x){}});
@@ -1397,7 +1478,7 @@ async function installGo(){if(instEv){const ev=instEv;instEv=null;try{ev.prompt(
    :['Open your browser’s menu: <b>⋮</b> at the top right in Chrome.','Tap <b>Install app</b> or <b>Add to Home screen</b>.','Tap <b>Install</b>. The tagger’s icon appears on your home screen.'];
   $('#mdl').innerHTML=`<div class="mod tipm"><h3>Install the tagger</h3><ol style="padding-left:22px;margin:0 0 12px">${steps.map(x=>`<li style="margin-bottom:8px">${x}</li>`).join('')}</ol><p class="small muted">Then open it from your home screen. It works offline, and your tags stay on this phone.</p><div class="acts"><span class="sp"></span><button type="button" class="btn" data-a="closeM">Got it</button></div></div>`;$('#mdl').classList.add('show')}
 /* ---------- send games to Sideline View ---------- */
-function svPack(ids){const ms=T.matches.filter(m=>m.live&&ids.includes(m.id)&&(m.ev||[]).length),fx=ms.map(m=>T.fixtures.find(f=>f.id===m.fid)).filter(Boolean);
+function svPack(ids){const ms=T.matches.filter(m=>m.live&&!m.oneoff&&ids.includes(m.id)&&(m.ev||[]).length),fx=ms.map(m=>T.fixtures.find(f=>f.id===m.fid)).filter(Boolean);
   return{app:APPKEY,kind:'games',format:1,exported:new Date().toISOString(),from:{club:CLUB.name,team:CLUB.team,short:CLUB.short,code:CODE()},matches:JSON.parse(JSON.stringify(ms)).map(m=>{delete m.sentAt;return m}),fixtures:JSON.parse(JSON.stringify(fx))}}
 const fsafe=s=>String(s||'').replace(/[^A-Za-z0-9 \-]/g,'').replace(/\s+/g,' ').trim();
 async function svSend(ids){const p=svPack(ids);if(!p.matches.length){S.svflash='There’s nothing tagged in that game yet.';render();return}
@@ -1411,26 +1492,26 @@ async function svSend(ids){const p=svPack(ids);if(!p.matches.length){S.svflash='
     S.svflash=r==='shared'?`${what} sent. In Sideline View, open <b>Analysis</b> and tap <b>Import from Tagger</b>.`:`${esc(base)}.json is in your Downloads. Send it to whoever runs your Sideline View app. They import it on the <b>Analysis</b> page with <b>Import from Tagger</b>.`}
   else S.svflash='The file couldn’t be saved on this device.';render()}
 V.data=()=>{const cnt=COLS.reduce((a,c)=>a+T[c].length,0),b=S.bimp,sel=S.svSel||(S.svSel={});
-  const lv=T.matches.filter(m=>m.live&&(m.ev||[]).length).sort((a,c)=>(c.date||'').localeCompare(a.date||'')),nSel=lv.filter(m=>sel[m.id]).length;
+  const lv=T.matches.filter(m=>m.live&&!m.oneoff&&(m.ev||[]).length).sort((a,c)=>(c.date||'').localeCompare(a.date||'')),nSel=lv.filter(m=>sel[m.id]).length;
   const imp=S.bbusy?'<p>Importing…</p>':b?`<p><b>${esc(b.name)}</b>${b.exported?` <span class="small muted">· exported ${esc(fDY(b.exported.slice(0,10)))}</span>`:''}</p>
      ${b.fromSV?'<p class="small">This is a Sideline View backup. Only its squad, fixtures, opposition teams and club settings come in.</p>':''}
-     <div class="bkc">${COLS.filter(c=>b.counts[c]).map(c=>`<span><b>${b.counts[c]}</b> ${esc(BLAB[c])}</span>`).join('')}</div>
+     ${b.multi?`<div class="bkc">${b.teams.map(t=>`<span><b>${esc(tLabel(t.meta))}</b> ${t.live} game${t.live===1?'':'s'}${TEAMS.list.some(x=>x.id===t.meta.id)?'':' (new)'}</span>`).join('')}</div>`:`<div class="bkc">${COLS.filter(c=>b.counts[c]).map(c=>`<span><b>${b.counts[c]}</b> ${esc(BLAB[c])}</span>`).join('')}</div>`}${b.multi?'':`<p class="small">This goes into the current team, <b>${esc(tLabel(curTeam()))}</b>.</p>`}
      <p class="small muted">Records already here with the same ID are replaced by the file’s version. Nothing is deleted.</p>
      <div class="acts"><button class="btn" data-a="bGo">Import ${b.n} record${b.n===1?'':'s'}</button><button class="btn ghost" data-a="bCancel">Cancel</button></div>`
     :`<p class="muted">Restore a backup from this app. A Sideline View backup works too: it brings in your squad, fixtures and club settings, so you don’t have to type them again.</p>
      <div class="acts" style="margin-top:8px"><label class="btn" for="bkfile">Choose file</label><input id="bkfile" type="file" accept=".json,.txt,application/json,text/plain" data-bk="1" class="vh"></div>
      <details class="bkd"><summary>Or paste a backup</summary><textarea id="bkpaste" class="bkt" placeholder="Paste the copied backup here"></textarea><button class="btn ghost" data-a="bPaste">Check pasted backup</button></details>`;
   return `${bflash()}<div class="head"><h2>Send &amp; backup</h2></div>
-  <div class="card" style="margin-bottom:16px"><h3>Send games to Sideline View ${tip('send')}</h3><p class="muted" style="margin:4px 0 10px">Pick the games, then share the file with whoever runs your team’s Sideline View app. They import it on the Analysis page.</p>
+  <div class="card" style="margin-bottom:16px"><h3>Send games to Sideline View ${tip('send')}</h3><p class="muted" style="margin:4px 0 10px">Pick the games, then share the file with whoever runs your team’s Sideline View app. They import it on the Analysis page.${TEAMS.list.length>1?` These are <b>${esc(tLabel(curTeam()))}</b>’s games. <a href="#teams">Switch team</a> to send another team’s.`:''}</p>
    ${lv.length?`<div class="list">${lv.map(m=>{const[a,c]=liveScore(m);return `<label class="li" style="cursor:pointer"><input type="checkbox" data-svsel="${esc(m.id)}" ${sel[m.id]?'checked':''} style="width:22px;height:22px;min-height:0;flex:none"><div style="flex:1;min-width:0"><b>${esc(m.teams[0].name)} v ${esc(m.teams[1].name)}</b><div class="small muted">${fD(m.date)} · ${esc(a.txt)} – ${esc(c.txt)} · ${m.ev.length} tags${m.sentAt?` · <span class="s-ok">sent ${fD(dOf(m.sentAt))}</span>`:''}</div></div></label>`}).join('')}</div>
    <div class="acts"><button class="btn" data-a="svSendSel" ${nSel?'':'disabled'}>${nSel?`Send ${nSel} game${nSel===1?'':'s'}`:'Pick games to send'}</button><button class="btn ghost" data-a="svAll">${nSel===lv.length?'Clear':'Pick all'}</button></div>`
-   :'<p class="muted">No tagged games yet. Tag a match, then send it from here or from the match itself.</p>'}</div>
-  <div class="grid g2"><div class="card"><h3>Back up this phone ${tip('backup')}</h3><p class="muted">Your squad, matches, tags and club settings as one file. <b>${cnt}</b> records right now. Tags are saved on this phone only, so download a backup every few games.</p>
+   :(T.matches.some(m=>m.oneoff&&(m.ev||[]).length)?'<p class="muted">One-off games aren’t sent to Sideline View, because neither side is your team. Tag a match for this team to send it.</p>':'<p class="muted">No tagged games yet. Tag a match, then send it from here or from the match itself.</p>')}</div>
+  <div class="grid g2"><div class="card"><h3>Back up this phone ${tip('backup')}</h3><p class="muted">Every team on this phone, with its squad, matches, tags and club settings, as one file. ${TEAMS.list.length>1?`<b>${TEAMS.list.length}</b> teams; `:''}<b>${cnt}</b> records in this team. Tags are saved on this phone only, so download a backup every few games.</p>
    <div class="acts"><button class="btn" data-a="bExport">Download backup</button><button class="btn ghost" data-a="bCopy">Copy backup</button></div>
-   ${S.bshow?`<textarea class="bkt" readonly aria-label="Backup text">${esc(JSON.stringify(backupObj()))}</textarea>`:''}</div>
+   ${S.bshow?`<textarea class="bkt" readonly aria-label="Backup text">${esc(S.bshow)}</textarea>`:''}</div>
   <div class="card"><h3>Import</h3>${imp}</div></div>`};
-const VIEWS=['live','fixtures','analysis','squad','club','data'];
-const view=()=>{const h=location.hash.slice(1),v=VIEWS.includes(h)?h:'live';return S.setLoaded&&!CLUB.set&&v!=='data'?'club':v};
+const VIEWS=['live','fixtures','analysis','squad','club','teams','data'];
+const view=()=>{const h=location.hash.slice(1);return VIEWS.includes(h)?h:'live'};
 function render(){
   applyClub();codeApply();const v=view();document.querySelectorAll('#nav a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));
   if(mode==='wait')return;
@@ -1456,7 +1537,7 @@ function form(title,fields,data,save_,remove){
   if(remove){let armed=false;$('#rm').onclick=e=>{if(!armed){armed=true;e.target.textContent='Tap again to delete';return}remove();closeM()}}
 }
 function closeM(){$('#mdl').classList.remove('show');$('#mdl').innerHTML='';onSubmit=null}
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='impf')saveImp();if(e.target.id==='frm'&&onSubmit)onSubmit()});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='qsf')qsGo();if(e.target.id==='impf')saveImp();if(e.target.id==='frm'&&onSubmit)onSubmit()});
 const PF=[{k:'name',l:'Full name',req:1,w:1},{k:'num',l:'Squad number',t:'number'},{k:'pos',l:'Position',t:'select',o:['',...POS]}];
 const FF=[{k:'opp',l:'Opponent',req:1,w:1},{k:'date',l:'Date',t:'date',req:1,def:today()},{k:'time',l:'Throw-in',t:'time'},{k:'comp',l:'Competition',t:'select',o:['County League','Championship','Challenge','Tournament / Cup']},{k:'ha',l:'Home / away',t:'select',o:['Home','Away','Neutral']},{k:'venue',l:'Venue',w:1},
  {k:'fg',l:'Our goals',t:'number'},{k:'fp',l:'Our points',t:'number'},{k:'ag',l:'Opponent goals',t:'number'},{k:'ap',l:'Opponent points',t:'number'},{k:'notes',l:'Notes',t:'textarea',w:1}];
@@ -1468,18 +1549,20 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  addPlayer:()=>form('Add player',PF,{num:(Math.max(0,...T.players.map(p=>+p.num||0))+1)},o=>save('players',{...o,id:uid()})),
  editPlayer:id=>form('Edit player',PF,P(id),o=>save('players',o),()=>{del('players',id);S.prof=null}),
  addFix:()=>form('New match',FF,{},o=>{const id=uid();S.liveF=id;save('fixtures',{...o,id})}),
- editFix:id=>form('Match',FF,T.fixtures.find(f=>f.id===id),o=>save('fixtures',o),()=>del('fixtures',id)),
+ editFix:id=>{const f=T.fixtures.find(x=>x.id===id);if(!f)return;f.oneoff?form('One-off game',OF,f,o=>oneoffSave(f,o),()=>del('fixtures',id)):form('Match',FF,f,o=>save('fixtures',o),()=>del('fixtures',id))},
+ addOne:()=>form('One-off game',OF,{},o=>{const id=uid();S.liveF=id;save('fixtures',{...o,id,oneoff:true});if(location.hash!=='#live')location.hash='live'}),
+ cfSkip:()=>{S.cfFirst=false;save('settings',{id:'club',name:'One-off games',team:'',short:'One-off',c1:'#0a6a38',crest:'',jersey:'',gk:'',code:(S.cf&&S.cf.code)||'football'});S.cf=null;location.hash='fixtures';setTimeout(()=>A.addOne(),60)},
  sample:()=>loadSample(),
  ateam:id=>{S.ateam=id;render()},
  liveStart:md=>{const f=pickFix('liveF');if(!f||liveDoc(f.id))return;S.lmodeNew=md==='dual'?'dual':'single';const o=ATEAMS().find(([id,n])=>slug(n)===slug(f.opp));
-   save('matches',{id:uid(),live:true,fid:f.id,file:'Live tagging',date:f.date,comp:f.comp||'',teams:[{name:OWN()[1],tid:OWN()[0]},{name:f.opp,tid:o?o[0]:''}],ev:[],unk:{},clock:{half:1,base:0,run:false,at:0},imported:Date.now(),mode:S.lmodeNew||'single'})},
+   save('matches',{id:uid(),live:true,fid:f.id,file:'Live tagging',date:f.date,comp:f.comp||'',teams:f.oneoff?[{name:f.home||'Home team',tid:''},{name:f.opp,tid:''}]:[{name:OWN()[1],tid:OWN()[0]},{name:f.opp,tid:o?o[0]:''}],...(f.oneoff?{oneoff:true,roster:{us:rosterParse(f.rosterH),them:rosterParse(f.rosterA)}}:{}),ev:[],unk:{},clock:{half:1,base:0,run:false,at:0},imported:Date.now(),mode:S.lmodeNew||'single'})},
  lside:k=>{S.lt=k;S.lpl='';render()},
  lsum:k=>{S.lsum=k;S.lsumTxt=0;S.lsumCopied=0;render();const o=$('.lsum');if(o)o.scrollTop=0},lsumX:()=>{S.lsum='';S.lsumTxt=0;render()},
  lsumCopy:async()=>{const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;try{await navigator.clipboard.writeText(sumText(f,m,S.lsum));S.lsumCopied=1}catch(e){S.lsumTxt=1}render()},
  lpl:id=>{S.lpl=S.lpl===id?'':id;render()},
  lfree:()=>{S.lfree=!S.lfree;render()},
  lev:k=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),usN=m.teams[0].name,them=m.teams[1].name,ms=tagSide(m),tm=((m.mode==='dual'&&ms&&ms!=='both')?ms:(S.lt||'us'))==='us'?usN:them,c=m.clock||{};
-   const pl=S.lpl?(S.lpl.startsWith('#')?S.lpl:(P(S.lpl)||{}).name||''):'',base={t:clockSecs(m),per:String(c.half||1),tm,pl,x:null,y:null,at:Date.now()};let e;
+   const pl=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):(P(S.lpl)||{}).name||''):'',base={t:clockSecs(m),per:String(c.half||1),tm,pl,x:null,y:null,at:Date.now()};let e;
    if(LEV[k][1]==='shot')e={...base,k:'shot',o:k==='short'?'short':k,src:S.lfree?'Free':'Play'};
    else if(k==='kow'||k==='kol')e={...base,k:'ko',win:k==='kow'?tm:(tm===usN?them:usN),how:'unknown'};else e={...base,k};
    m.ev.push(e);S.lpl='';S.lfree=false;S.lplace=askWhere()&&!NOPLACE.includes(e.k);
@@ -1505,8 +1588,8 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  lmode:k=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0)return;
    if(k==='dual'){if(mode!=='db')return;liveSave({...JSON.parse(JSON.stringify(m0)),mode:'dual'});return}
    const m=JSON.parse(JSON.stringify(m0)),parts=(T.mraw||[]).filter(x=>x.partOf===m.id);saveLater('matches',{...m,mode:'single',ev:m.ev.map(stripSrc)});parts.forEach(x=>{clearTimeout(timers['matches/'+x.id]);delete pending['matches/'+x.id];del('matches',x.id)})},
- cfSave:()=>{const f=S.cf;if(!f)return;if(!f.name.trim()){S.cflash='Add your club name first.';render();const i=$('#cf_name');if(i)i.focus();return}
-   save('settings',{id:'club',name:f.name.trim(),team:f.team.trim(),short:f.short.trim(),c1:f.c1,crest:f.crest,jersey:f.jersey,gk:f.gk,code:f.code||'football'});const first=!CLUB.set;S.cf=null;S.cflash=first?'':'Club settings saved.';if(first)location.hash='#live';render()},
+ cfSave:()=>{const f=S.cf;if(!f)return;S.cfFirst=!CLUB.set;if(!f.name.trim()){S.cflash='Add your club name first.';render();const i=$('#cf_name');if(i)i.focus();return}
+   save('settings',{id:'club',name:f.name.trim(),team:f.team.trim(),short:f.short.trim(),c1:f.c1,crest:f.crest,jersey:f.jersey,gk:f.gk,code:f.code||'football'});const first=S.cfFirst;S.cf=null;S.cflash=first?'':'Club settings saved.';if(first&&location.hash!=='#live')location.hash='#live';render()},
  cfReset:()=>{S.cf=null;S.cflash='';render()},cfOk:()=>{S.cflash='';render()},
  cfClear:k=>{if(S.cf){S.cf[k]='';render()}},
  cfBg:k=>{S.cbg=S.cbg||{};S.cbg[k]=S.cbg[k]===false;render()},
@@ -1540,13 +1623,25 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  goTag:id=>{S.liveF=id;S.lpl='';location.hash='live'},
  svSend:id=>svSend([id]),
  svSendSel:()=>{const sel=S.svSel||{};svSend(Object.keys(sel).filter(k=>sel[k]))},
- svAll:()=>{const lv=T.matches.filter(m=>m.live&&(m.ev||[]).length),all=lv.every(m=>(S.svSel||{})[m.id]);S.svSel={};if(!all)lv.forEach(m=>S.svSel[m.id]=true);render()},
+ svAll:()=>{const lv=T.matches.filter(m=>m.live&&!m.oneoff&&(m.ev||[]).length),all=lv.every(m=>(S.svSel||{})[m.id]);S.svSel={};if(!all)lv.forEach(m=>S.svSel[m.id]=true);render()},
  svOk:()=>{S.svflash='';render()},
  install:()=>installGo(),
+ qsGo:()=>qsGo(),
+ qsNew:()=>{S.qs=true;S.qsErr='';S.qsv=null;render();window.scrollTo(0,0)},
+ qsX:()=>{S.qs=false;S.qsErr='';render()},
+ qsOne:()=>{S.qsOne=!S.qsOne;S.qsErr='';render()},
+ qsCode:k=>{(S.qsv=S.qsv||{}).code=k;render()},
+ hint1:()=>{xSet('hint1','1');render()},
+ teamAdd:()=>teamAdd(),
+ teamSw:id=>teamSwitch(id),
+ teamDel:(id,b)=>{if(!b.dataset.armed){b.dataset.armed=1;b.textContent='Tap again to delete it';return}teamDel(id)},
+ tOk:()=>{S.tflash='';render()},
+ noteOk:()=>{S.note='';render()},
  installHide:()=>{xSet('installHide','1');render()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;e.preventDefault();const a=b.dataset.a;if(A[a])A[a](a==='clearSample'?b:b.dataset.id,b)});
 document.addEventListener('input',e=>{const ti=e.target;
+  if(ti.dataset&&ti.dataset.qs){(S.qsv=S.qsv||{})[ti.dataset.qs]=ti.value;return}
   if(ti.dataset&&ti.dataset.cf&&S.cf){S.cf[ti.dataset.cf]=ti.value;const pv=document.querySelector('.cpv');if(pv&&pv.parentNode)pv.parentNode.innerHTML=clubPreview(S.cf);return}
   if(ti.id==='lsnotes'){const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0||readOnly)return;liveSave({...m0,[S.lsum==='ft'?'notesFT':'notesHT']:ti.value});return}
   if(ti.id==='oppnotes'){const id=S.ateam;const cur=T.oppteams.find(t=>t.id===id)||{id,name:tnameA(id)};const o={...cur,notes:ti.value};const k='oppteams/'+id;pending[k]=o;const i=T.oppteams.findIndex(t=>t.id===id);i>=0?T.oppteams[i]=o:T.oppteams.push(o);clearTimeout(timers[k]);timers[k]=setTimeout(()=>save('oppteams',pending[k]),900);return}
@@ -1570,7 +1665,7 @@ async function loadSample(){
   let seed=7;const r=()=>(seed=(seed*16807)%2147483647)/2147483647;const t=today();
   const posOf=n=>n===1||n===16?POS[0]:n<=4?POS[1]:n<=7?POS[2]:n<=9?POS[3]:n<=12?POS[4]:n<=15?POS[5]:POS[1+Math.floor(r()*5)];
   const pl=F.map((f,i)=>({id:'s_p'+i,sample:true,name:f+' '+L[(i*7)%26],num:i+1,pos:posOf(i+1),dob:(1995+Math.floor(r()*12))+'-'+pad(1+Math.floor(r()*12))+'-'+pad(1+Math.floor(r()*28)),phone:'087 '+Math.floor(100+r()*899)+' '+Math.floor(1000+r()*8999),ht:Math.round(172+r()*20),wt:Math.round(72+r()*18),foot:r()<.75?'Right':'Left',since:String(2014+Math.floor(r()*12))}));
-  const fx=[{opp:'Kiskeam',date:addD(t,-60),comp:'Championship',ha:'Neutral',venue:'Mallow',fg:1,fp:13,ag:0,ap:14},{opp:'Ilen Rovers',date:addD(t,-74),comp:'Championship',ha:'Neutral',venue:'Brinny',fg:0,fp:11,ag:1,ap:12},
+  const fx=[{opp:'Drumahane',date:addD(t,-60),comp:'Championship',ha:'Neutral',venue:'Mallow',fg:1,fp:13,ag:0,ap:14},{opp:'Ilen Rovers',date:addD(t,-74),comp:'Championship',ha:'Neutral',venue:'Brinny',fg:0,fp:11,ag:1,ap:12},
    {opp:'Glenfinn',date:addD(t,40),time:'14:00',comp:'Challenge',ha:'Home',venue:'Home'},{opp:'Bantry Blues',date:addD(t,68),time:'11:30',comp:'County League',ha:'Away',venue:'Bantry'},{opp:'Na Piarsaigh',date:addD(t,82),time:'11:30',comp:'County League',ha:'Home',venue:'Home'}].map((f,i)=>({id:'s_f'+i,sample:true,...f}));
   const all=[['players',pl],['fixtures',fx],...sampleExtra(pl,fx)];
   S.liveF='s_f0';
