@@ -247,7 +247,7 @@ for k in [",ics:()=>icsGo()", ",seasonGo:()=>seasonGo(),seasonNo:()=>{S.seasonAr
         raise SystemExit('A first line: missing ' + k)
     first = first.replace(k, '')
 first = first.replace("vHelp:()=>view()==='live'?vHelpLive():vHelp(),", "vHelp:()=>vHelpLive(),")
-KEEP = set('''close closeM addPlayer editPlayer addFix editFix sample ateam liveStart lside lsum lsumCopy lpl lfree l45 lev lrstClock lrstScore lrstGo lrestore lmySide lmode
+KEEP = set('''close closeM addPlayer editPlayer addFix editFix sample ateam liveStart lside lsum lsumCopy lpl lfree l45 cardOpen cardGo csvOpen csvGo tgtEdit lev lrstClock lrstScore lrstGo lrestore lmySide lmode
  cfSave cfReset cfClear cfBg lskip pheat xmlOut lask lundo ldel lclock lhalf lfinish bOk bPaste addRes editRes delRes addVid editVid delVid vidEvents vf vteam noAflash skipImp addTeam editMatch delMatch clearSample'''.split())
 entries, cur = [], None
 for line in rest.split('\n'):
@@ -321,3 +321,6 @@ cut('\n/* ---------- import from Sideline View Tagger', '\n/* ---------- analysi
 rep("""<label class="btn ghost" for="tagfile" style="cursor:pointer">Import from Tagger</label><input id="tagfile" type="file" accept=".json,.txt,application/json,text/plain" class="vh">${tip('tagger')}""", '')
 rep("function bkLoad(txt,name){try{const o=JSON.parse(txt);if(o&&o.app==='sideline-tagger'){S.bimp=null;S.bflash='';location.hash='analysis';tagOpen(txt);return}}catch(e){}try{", "function bkLoad(txt,name){try{")
 rep('<span class="muted">Names, injuries and results are made up so you can try things out.</span>', '<span class="muted">Names and results are made up so you can try things out.</span>')
+
+# share cards carry the tagger's name
+rep("const APPBRAND='Sideline View';", "const APPBRAND='Sideline View Tagger';")
