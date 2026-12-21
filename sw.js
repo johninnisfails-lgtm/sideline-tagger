@@ -1,8 +1,8 @@
 /* Offline support: keeps the tagger itself on the phone, so it opens with no signal.
    When you upload a new version, change the number in CACHE below
    (e.g. -v1 to -v2) so phones pick up the update. */
-const CACHE = 'svtagger-v5';
-const SHELL = ['./', 'index.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
+const CACHE = 'svtagger-v6';
+const SHELL = ['./', 'index.html', 'grid-map.html', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
 const KEEP = [CACHE, 'fonts', 'libs'];
 
 self.addEventListener('install', e => {
@@ -20,7 +20,8 @@ self.addEventListener('fetch', e => {
   if (url.origin === location.origin) {
     // App files: show the saved copy straight away, refresh it in the background.
     e.respondWith(caches.open(CACHE).then(async c => {
-      const key = req.mode === 'navigate' ? 'index.html' : req;
+      const page = req.mode === 'navigate' && !url.pathname.endsWith('grid-map.html');
+      const key = page ? 'index.html' : req;
       const hit = await c.match(key, { ignoreSearch: req.mode === 'navigate' });
       const net = fetch(req).then(r => { if (r.ok) c.put(key, r.clone()); return r; }).catch(() => hit);
       return hit || net;

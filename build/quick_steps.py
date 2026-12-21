@@ -43,3 +43,5 @@ rep("document.addEventListener('submit',e=>{e.preventDefault();", "document.addE
 rep(".stack td:empty{display:none}.sync{display:none}", ".stack td:empty{display:none}.sync{opacity:1}.top .crest{width:56px;height:56px}")
 rep("${isStandalone()?'':'<button type=\"button\" class=\"lnkb\" data-a=\"install\">Install on this phone</button>'}</p></form>`}", "</p></form>`}")
 rep("<p>1. Tap the team with the ball. 2. Tap the player’s number if you know it (you can skip this). 3. Tap what happened.</p>", "<p>1. Tap the team with the ball.<br>2. Tap the player’s number if you know it (you can skip this).<br>3. Tap what happened.</p>")
+# printable grid map, opened from beside the Grid button
+rep('<span>Grid</span></button></div>${vBar()}', '<span>Grid</span></button><a class="btn ghost lvb" href="grid-map.html?sport=${isStick()?\'h\':\'f\'}" target="_blank" rel="noopener" style="text-decoration:none">Print grid map</a></div>${vBar()}')

@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Grid map to print · Sideline View Tagger</title>
+<link rel="icon" href="icons/favicon-48.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800&amp;family=Barlow:wght@500;600&amp;display=swap">
+<style>
+@page{size:A4 landscape;margin:0}
+*{box-sizing:border-box}
+body{margin:0;background:#e9eef0;font-family:Barlow,Arial,sans-serif;color:#0b2a5b}
+.bar{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 14px;background:#0b2a5b;color:#fff}
+.bar b{font-family:'Barlow Condensed',Arial Narrow,sans-serif;font-size:20px;margin-right:auto}
+.bar a,.bar button{font:600 15px Barlow,Arial,sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid #fff6;background:transparent;color:#fff;text-decoration:none;display:inline-flex;align-items:center;cursor:pointer}
+.bar button.on{background:#fff;color:#0b2a5b}
+.bar .go{background:#1fd17a;border-color:#1fd17a;color:#062814}
+.tip{max-width:1123px;margin:12px auto 0;padding:0 14px;font-size:14px;color:#33465f}
+.sheet{width:1123px;height:794px;margin:14px auto;padding:34px 40px 30px;background:#fff;display:flex;flex-direction:column;gap:6px;box-shadow:0 2px 12px #0002;overflow:hidden}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.kick{font:600 15px 'Barlow Condensed',Arial Narrow,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#3c5a4a}
+h1{margin:0;font:800 36px/1 'Barlow Condensed',Arial Narrow,sans-serif}
+.att{display:flex;align-items:center;gap:10px;font:800 26px 'Barlow Condensed',Arial Narrow,sans-serif;text-transform:uppercase}
+.pitch{display:block;align-self:center;width:975px;height:640px}
+footer{display:flex;justify-content:space-between;gap:24px;font-size:13px;font-weight:500;color:#33465f}
+footer b{white-space:nowrap;font-weight:600}
+body.only-f #sheet-h,body.only-h #sheet-f{display:none}
+@media screen and (max-width:1150px){.sheet{zoom:calc(100vw / 1180px)}}
+@media print{
+ body{background:#fff}
+ .bar,.tip{display:none}
+ .sheet{margin:0;box-shadow:none;break-after:page;page-break-after:always}
+ .sheet:last-of-type{break-after:auto;page-break-after:auto}
+ *{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body>
+<nav class="bar" aria-label="Grid map">
+<b>Grid map to print</b>
+<button type="button" class="on" data-show="">Both</button>
+<button type="button" data-show="f">Football &amp; LGFA</button>
+<button type="button" data-show="h">Hurling &amp; Camogie</button>
+<button type="button" class="go" id="print">Print</button>
+<a href="./">Back to tagger</a>
+</nav>
+<p class="tip">Prints on A4 landscape, one sport per page. In the print settings choose Landscape and 100% (or "Fit to page").</p>
+<section class="sheet" id="sheet-f">
+<header><div><div class="kick">Sideline View Tagger</div><h1>Grid map · Football &amp; LGFA</h1></div>
+<div class="att">Your team attacks <svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 11h52" stroke="#0b2a5b" stroke-width="4" fill="none"/><path d="M48 3l12 8-12 8z" fill="#0b2a5b"/></svg></div></header>
+<svg class="pitch" viewBox="-9 -8 163 107" role="img" aria-label="Pitch divided into a 10 by 6 grid, squares A1 to F10">
+<rect x="0.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="0.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="0.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<g fill="none" stroke="#7fae8a" stroke-width=".35"><line x1="13" y1="0" x2="13" y2="90"/><line x1="20" y1="0" x2="20" y2="90"/><line x1="45" y1="0" x2="45" y2="90"/><line x1="72.5" y1="0" x2="72.5" y2="90"/><line x1="100" y1="0" x2="100" y2="90"/><line x1="125" y1="0" x2="125" y2="90"/><line x1="132" y1="0" x2="132" y2="90"/><path d="M20 10.36A40 40 0 0 1 20 79.64M125 10.36A40 40 0 0 0 125 79.64" stroke-dasharray="1.4 1"/><rect x="0" y="38" width="4.5" height="14"/><rect x="0" y="35.5" width="13" height="19"/><rect x="140.5" y="38" width="4.5" height="14"/><rect x="132" y="35.5" width="13" height="19"/><path d="M20 32A13 13 0 0 1 20 58M125 32A13 13 0 0 0 125 58"/></g>
+<g stroke="#0b2a5b" stroke-width=".35"><line x1="14.5" y1="0" x2="14.5" y2="90"/><line x1="29" y1="0" x2="29" y2="90"/><line x1="43.5" y1="0" x2="43.5" y2="90"/><line x1="58" y1="0" x2="58" y2="90"/><line x1="72.5" y1="0" x2="72.5" y2="90"/><line x1="87" y1="0" x2="87" y2="90"/><line x1="101.5" y1="0" x2="101.5" y2="90"/><line x1="116" y1="0" x2="116" y2="90"/><line x1="130.5" y1="0" x2="130.5" y2="90"/><line x1="0" y1="15" x2="145" y2="15"/><line x1="0" y1="30" x2="145" y2="30"/><line x1="0" y1="45" x2="145" y2="45"/><line x1="0" y1="60" x2="145" y2="60"/><line x1="0" y1="75" x2="145" y2="75"/></g>
+<rect x="0" y="0" width="145" height="90" fill="none" stroke="#0b2a5b" stroke-width=".7"/>
+<g fill="#0b2a5b"><rect x="-1.6" y="41.75" width="1.6" height="6.5"/><rect x="145" y="41.75" width="1.6" height="6.5"/></g>
+<g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="5.6" fill="#24364f" text-anchor="middle" stroke="#ffffff" stroke-width=".9" paint-order="stroke"><text x="7.25" y="9.4">A1</text><text x="7.25" y="24.4">B1</text><text x="7.25" y="39.4">C1</text><text x="7.25" y="54.4">D1</text><text x="7.25" y="69.4">E1</text><text x="7.25" y="84.4">F1</text><text x="21.75" y="9.4">A2</text><text x="21.75" y="24.4">B2</text><text x="21.75" y="39.4">C2</text><text x="21.75" y="54.4">D2</text><text x="21.75" y="69.4">E2</text><text x="21.75" y="84.4">F2</text><text x="36.25" y="9.4">A3</text><text x="36.25" y="24.4">B3</text><text x="36.25" y="39.4">C3</text><text x="36.25" y="54.4">D3</text><text x="36.25" y="69.4">E3</text><text x="36.25" y="84.4">F3</text><text x="50.75" y="9.4">A4</text><text x="50.75" y="24.4">B4</text><text x="50.75" y="39.4">C4</text><text x="50.75" y="54.4">D4</text><text x="50.75" y="69.4">E4</text><text x="50.75" y="84.4">F4</text><text x="65.25" y="9.4">A5</text><text x="65.25" y="24.4">B5</text><text x="65.25" y="39.4">C5</text><text x="65.25" y="54.4">D5</text><text x="65.25" y="69.4">E5</text><text x="65.25" y="84.4">F5</text><text x="79.75" y="9.4">A6</text><text x="79.75" y="24.4">B6</text><text x="79.75" y="39.4">C6</text><text x="79.75" y="54.4">D6</text><text x="79.75" y="69.4">E6</text><text x="79.75" y="84.4">F6</text><text x="94.25" y="9.4">A7</text><text x="94.25" y="24.4">B7</text><text x="94.25" y="39.4">C7</text><text x="94.25" y="54.4">D7</text><text x="94.25" y="69.4">E7</text><text x="94.25" y="84.4">F7</text><text x="108.75" y="9.4">A8</text><text x="108.75" y="24.4">B8</text><text x="108.75" y="39.4">C8</text><text x="108.75" y="54.4">D8</text><text x="108.75" y="69.4">E8</text><text x="108.75" y="84.4">F8</text><text x="123.25" y="9.4">A9</text><text x="123.25" y="24.4">B9</text><text x="123.25" y="39.4">C9</text><text x="123.25" y="54.4">D9</text><text x="123.25" y="69.4">E9</text><text x="123.25" y="84.4">F9</text><text x="137.75" y="9.4">A10</text><text x="137.75" y="24.4">B10</text><text x="137.75" y="39.4">C10</text><text x="137.75" y="54.4">D10</text><text x="137.75" y="69.4">E10</text><text x="137.75" y="84.4">F10</text></g>
+<g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="5.4" fill="#0b2a5b" text-anchor="middle"><text x="7.25" y="-2.2">1</text><text x="7.25" y="96">1</text><text x="21.75" y="-2.2">2</text><text x="21.75" y="96">2</text><text x="36.25" y="-2.2">3</text><text x="36.25" y="96">3</text><text x="50.75" y="-2.2">4</text><text x="50.75" y="96">4</text><text x="65.25" y="-2.2">5</text><text x="65.25" y="96">5</text><text x="79.75" y="-2.2">6</text><text x="79.75" y="96">6</text><text x="94.25" y="-2.2">7</text><text x="94.25" y="96">7</text><text x="108.75" y="-2.2">8</text><text x="108.75" y="96">8</text><text x="123.25" y="-2.2">9</text><text x="123.25" y="96">9</text><text x="137.75" y="-2.2">10</text><text x="137.75" y="96">10</text><text x="-5" y="9.6">A</text><text x="150" y="9.6">A</text><text x="-5" y="24.6">B</text><text x="150" y="24.6">B</text><text x="-5" y="39.6">C</text><text x="150" y="39.6">C</text><text x="-5" y="54.6">D</text><text x="150" y="54.6">D</text><text x="-5" y="69.6">E</text><text x="150" y="69.6">E</text><text x="-5" y="84.6">F</text><text x="150" y="84.6">F</text></g>
+
+</svg>
+<footer><span>Letters A to F run across the pitch, numbers 1 to 10 run end to end. Each square is about 14.5 m long and 15 m wide. Lines shown: 13 m, 20 m, 45 m and halfway, 40 m arc.</span><b>tagger.sidelineview.ie</b></footer>
+</section>
+<section class="sheet" id="sheet-h">
+<header><div><div class="kick">Sideline View Tagger</div><h1>Grid map · Hurling &amp; Camogie</h1></div>
+<div class="att">Your team attacks <svg width="64" height="22" viewBox="0 0 64 22" aria-hidden="true"><path d="M2 11h52" stroke="#0b2a5b" stroke-width="4" fill="none"/><path d="M48 3l12 8-12 8z" fill="#0b2a5b"/></svg></div></header>
+<svg class="pitch" viewBox="-9 -8 163 107" role="img" aria-label="Pitch divided into a 10 by 6 grid, squares A1 to F10">
+<rect x="0.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="0.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="0.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="14.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="29.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="43.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="58.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="72.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="87.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="101.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="15" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="45" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="116.0" y="75" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="0" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="30" width="14.5" height="15" fill="#eef4ef"/>
+<rect x="130.5" y="60" width="14.5" height="15" fill="#eef4ef"/>
+<g fill="none" stroke="#7fae8a" stroke-width=".35"><line x1="13" y1="0" x2="13" y2="90"/><line x1="20" y1="0" x2="20" y2="90"/><line x1="45" y1="0" x2="45" y2="90"/><line x1="65" y1="0" x2="65" y2="90"/><line x1="72.5" y1="0" x2="72.5" y2="90"/><line x1="80" y1="0" x2="80" y2="90"/><line x1="100" y1="0" x2="100" y2="90"/><line x1="125" y1="0" x2="125" y2="90"/><line x1="132" y1="0" x2="132" y2="90"/><path d="M20 10.36A40 40 0 0 1 20 79.64M125 10.36A40 40 0 0 0 125 79.64" stroke-dasharray="1.4 1"/><rect x="0" y="38" width="4.5" height="14"/><rect x="0" y="35.5" width="13" height="19"/><rect x="140.5" y="38" width="4.5" height="14"/><rect x="132" y="35.5" width="13" height="19"/><path d="M20 32A13 13 0 0 1 20 58M125 32A13 13 0 0 0 125 58"/></g>
+<g stroke="#0b2a5b" stroke-width=".35"><line x1="14.5" y1="0" x2="14.5" y2="90"/><line x1="29" y1="0" x2="29" y2="90"/><line x1="43.5" y1="0" x2="43.5" y2="90"/><line x1="58" y1="0" x2="58" y2="90"/><line x1="72.5" y1="0" x2="72.5" y2="90"/><line x1="87" y1="0" x2="87" y2="90"/><line x1="101.5" y1="0" x2="101.5" y2="90"/><line x1="116" y1="0" x2="116" y2="90"/><line x1="130.5" y1="0" x2="130.5" y2="90"/><line x1="0" y1="15" x2="145" y2="15"/><line x1="0" y1="30" x2="145" y2="30"/><line x1="0" y1="45" x2="145" y2="45"/><line x1="0" y1="60" x2="145" y2="60"/><line x1="0" y1="75" x2="145" y2="75"/></g>
+<rect x="0" y="0" width="145" height="90" fill="none" stroke="#0b2a5b" stroke-width=".7"/>
+<g fill="#0b2a5b"><rect x="-1.6" y="41.75" width="1.6" height="6.5"/><rect x="145" y="41.75" width="1.6" height="6.5"/></g>
+<g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="5.6" fill="#24364f" text-anchor="middle" stroke="#ffffff" stroke-width=".9" paint-order="stroke"><text x="7.25" y="9.4">A1</text><text x="7.25" y="24.4">B1</text><text x="7.25" y="39.4">C1</text><text x="7.25" y="54.4">D1</text><text x="7.25" y="69.4">E1</text><text x="7.25" y="84.4">F1</text><text x="21.75" y="9.4">A2</text><text x="21.75" y="24.4">B2</text><text x="21.75" y="39.4">C2</text><text x="21.75" y="54.4">D2</text><text x="21.75" y="69.4">E2</text><text x="21.75" y="84.4">F2</text><text x="36.25" y="9.4">A3</text><text x="36.25" y="24.4">B3</text><text x="36.25" y="39.4">C3</text><text x="36.25" y="54.4">D3</text><text x="36.25" y="69.4">E3</text><text x="36.25" y="84.4">F3</text><text x="50.75" y="9.4">A4</text><text x="50.75" y="24.4">B4</text><text x="50.75" y="39.4">C4</text><text x="50.75" y="54.4">D4</text><text x="50.75" y="69.4">E4</text><text x="50.75" y="84.4">F4</text><text x="65.25" y="9.4">A5</text><text x="65.25" y="24.4">B5</text><text x="65.25" y="39.4">C5</text><text x="65.25" y="54.4">D5</text><text x="65.25" y="69.4">E5</text><text x="65.25" y="84.4">F5</text><text x="79.75" y="9.4">A6</text><text x="79.75" y="24.4">B6</text><text x="79.75" y="39.4">C6</text><text x="79.75" y="54.4">D6</text><text x="79.75" y="69.4">E6</text><text x="79.75" y="84.4">F6</text><text x="94.25" y="9.4">A7</text><text x="94.25" y="24.4">B7</text><text x="94.25" y="39.4">C7</text><text x="94.25" y="54.4">D7</text><text x="94.25" y="69.4">E7</text><text x="94.25" y="84.4">F7</text><text x="108.75" y="9.4">A8</text><text x="108.75" y="24.4">B8</text><text x="108.75" y="39.4">C8</text><text x="108.75" y="54.4">D8</text><text x="108.75" y="69.4">E8</text><text x="108.75" y="84.4">F8</text><text x="123.25" y="9.4">A9</text><text x="123.25" y="24.4">B9</text><text x="123.25" y="39.4">C9</text><text x="123.25" y="54.4">D9</text><text x="123.25" y="69.4">E9</text><text x="123.25" y="84.4">F9</text><text x="137.75" y="9.4">A10</text><text x="137.75" y="24.4">B10</text><text x="137.75" y="39.4">C10</text><text x="137.75" y="54.4">D10</text><text x="137.75" y="69.4">E10</text><text x="137.75" y="84.4">F10</text></g>
+<g font-family="Barlow Condensed, Arial Narrow, sans-serif" font-weight="800" font-size="5.4" fill="#0b2a5b" text-anchor="middle"><text x="7.25" y="-2.2">1</text><text x="7.25" y="96">1</text><text x="21.75" y="-2.2">2</text><text x="21.75" y="96">2</text><text x="36.25" y="-2.2">3</text><text x="36.25" y="96">3</text><text x="50.75" y="-2.2">4</text><text x="50.75" y="96">4</text><text x="65.25" y="-2.2">5</text><text x="65.25" y="96">5</text><text x="79.75" y="-2.2">6</text><text x="79.75" y="96">6</text><text x="94.25" y="-2.2">7</text><text x="94.25" y="96">7</text><text x="108.75" y="-2.2">8</text><text x="108.75" y="96">8</text><text x="123.25" y="-2.2">9</text><text x="123.25" y="96">9</text><text x="137.75" y="-2.2">10</text><text x="137.75" y="96">10</text><text x="-5" y="9.6">A</text><text x="150" y="9.6">A</text><text x="-5" y="24.6">B</text><text x="150" y="24.6">B</text><text x="-5" y="39.6">C</text><text x="150" y="39.6">C</text><text x="-5" y="54.6">D</text><text x="150" y="54.6">D</text><text x="-5" y="69.6">E</text><text x="150" y="69.6">E</text><text x="-5" y="84.6">F</text><text x="150" y="84.6">F</text></g>
+
+</svg>
+<footer><span>Letters A to F run across the pitch, numbers 1 to 10 run end to end. Each square is about 14.5 m long and 15 m wide. Lines shown: 13 m, 20 m, 45 m, 65 m and halfway, 40 m arc.</span><b>tagger.sidelineview.ie</b></footer>
+</section>
+<script>
+document.querySelectorAll('[data-show]').forEach(b=>b.addEventListener('click',()=>{
+  document.body.className=b.dataset.show?'only-'+b.dataset.show:'';
+  document.querySelectorAll('[data-show]').forEach(x=>x.classList.toggle('on',x===b));
+}));
+document.getElementById('print').addEventListener('click',()=>window.print());
+const q=new URLSearchParams(location.search).get('sport');
+if(q==='f'||q==='h')document.querySelector('[data-show="'+q+'"]').click();
+</script>
+</body>
+</html>
