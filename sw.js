@@ -1,7 +1,7 @@
 /* Offline support: keeps the tagger itself on the phone, so it opens with no signal.
    When you upload a new version, change the number in CACHE below
    (e.g. -v1 to -v2) so phones pick up the update. */
-const CACHE = 'svtagger-v11';
+const CACHE = 'svtagger-v12';
 const SHELL = ['./', 'index.html', 'grid-map.html', 'libs/qrcode.min.js', 'libs/jsqr.min.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png', 'icons/maskable-192.png', 'icons/maskable-512.png', 'icons/apple-touch-icon.png', 'icons/favicon-48.png'];
 const KEEP = [CACHE, 'fonts', 'libs'];
 
