@@ -73,6 +73,12 @@ body.lfocus .lbar{display:flex!important}
 .tgrow{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;min-height:48px;cursor:pointer;color:var(--ink);font:inherit}
 .tgrow:hover{background:rgba(10,106,56,.06)}
 </style>
+<style>
+.subbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0 2px}.subbar .subb{min-height:40px;padding:0 12px;gap:6px}.subb svg{width:18px;height:18px}
+.ltag .pchip.bench{opacity:.45;order:1}.ltag .pchip.subbed{text-decoration:line-through}.ltag .pchip.came{box-shadow:inset 0 0 0 2px #f2b81d}
+.ltag.nopl .subbar{display:none}
+.subk{border:0;padding:0;margin:12px 0 0;display:flex;gap:16px;flex-wrap:wrap}.subk legend{margin-bottom:6px}.subk label{display:inline-flex;gap:6px;align-items:center;min-height:40px}
+</style>
 </head>
 <body>
 <style>
@@ -1159,7 +1165,7 @@ const LEV={point:['Point','shot'],two:['2-pointer','shot'],goal:['Goal','shot'],
 const NOPLACE=['att','yc','rc'];
 /* scores from a placed ball other than a free: a 45 in football and ladies football, a 65 in hurling and camogie */
 const PBK=()=>isStick()?'65':'45';const isPB=e=>e.src==='45'||e.src==='65';const srcTag=e=>e.src==='Free'?' (free)':isPB(e)?' ('+e.src+')':'';
-const ELAB={tow:'Turnover won',tol:'Turnover lost',fc:'Foul (free conceded)',e45:'45 entry',yc:'Yellow card',rc:'Red card',ue:'Unforced error'};;
+const ELAB={tow:'Turnover won',tol:'Turnover lost',fc:'Foul (free conceded)',e45:'45 entry',yc:'Yellow card',rc:'Red card',ue:'Unforced error',sub:'Substitution'};;
 function clockSecs(m){const c=m.clock||{};return Math.floor((c.base||0)+(c.run&&c.at?(Date.now()-c.at)/1000:0))}
 function liveScore(m){const u=m.teams[0].name,o=m.teams[1].name;return[mScore(m,u),mScore(m,o)]}
 V.live=()=>{
@@ -1194,7 +1200,7 @@ V.live=()=>{
      <div class="sumrow"><button class="btn ${half===1&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ht">Half-time summary</button><button class="btn ${half===2&&!c.run&&clockSecs(m)>=1200?'':'ghost'} sumb" data-a="lsum" data-id="ft">Full-time summary</button><button class="btn sumb lfocb" data-a="lfoc">Match mode</button></div></div>
    <div class="card ltag ${side==='us'?'us':'opp'}${tagPl()?'':' nopl'}">${xGet('hint1')==='1'?'':`<div class="drule" role="note"><div class="drh"><b>How to tag</b><button type="button" class="lnkb" data-a="hint1">Got it</button></div><p>1. Tap the team with the ball.<br>2. Tap the player’s number if you know it (you can skip this).<br>3. Tap what happened.</p><p>If the pitch pops up, tap where it happened or tap Skip. Made a mistake? Tap Undo.</p></div>`}${dual?`<div class="ldual">Dual tagging · you're tagging <b>${mySide==='both'?'both teams':esc(side==='us'?usN:them)}</b>${tip('dual')}<button class="lnkb" data-a="lmySide" data-id="">Change</button></div>`:''}${dual&&mySide!=='both'&&xGet('dualRuleHide')!=='1'?`<div class="drule" role="note"><div class="drh"><b>Dual tagging: what this phone tags</b><button type="button" class="lnkb" data-a="dualRuleHide">Hide</button></div><p>Tag what <b>${esc(side==='us'?usN:them)}</b> does with the ball: scores, wides, shorts, 45 entries, ${esc(side==='us'?usN:them)}’s own kickouts (won or lost) and the turnovers ${esc(side==='us'?usN:them)} <b>wins</b>. Also tag the frees and cards ${esc(side==='us'?usN:them)} gives away.</p><p>Never tag the same moment as your partner. The app works out the other team’s side automatically.</p></div>`:''}${!dual||mySide==='both'?`<div class="ltabs${S.lsw&&Date.now()-S.lsw<1500?' lsw':''}"><button class="ltab ${side==='us'?'on':''}" data-a="lside" data-id="us">${esc(usN)}</button><button class="ltab opp ${side==='them'?'on':''}" data-a="lside" data-id="them">${esc(them)}</button></div>`:''}
     ${S.pairFlash?`<div class="banner"><span>${esc(S.pairFlash)}</span><span class="sp" style="flex:1"></span><button class="btn ghost" data-a="pairOk">OK</button></div>`:''}<div class="lvoice"><button class="btn ${S.voice?'':'ghost'} lvb" data-a="voice" aria-pressed="${!!S.voice}">${ico('mic')}<span>${S.voice?'Voice on':'Voice'}</span></button><button class="btn ${S.grid?'':'ghost'} lvb" data-a="gridT" aria-pressed="${!!S.grid}">${ico('grid')}<span>Grid</span></button><button class="btn ghost lvb" data-a="lmore" aria-haspopup="dialog"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="2" fill="currentColor"/><circle cx="12" cy="12" r="2" fill="currentColor"/><circle cx="19" cy="12" r="2" fill="currentColor"/></svg><span>More</span></button></div>${vBar()}<div class="lwho">Tagging for <b>${esc(tm)}</b>${plName?` · <b>${esc(plName)}</b> <button class="lx" data-a="lpl" data-id="${esc(S.lpl)}" aria-label="Clear player">✕</button>`:''}</div>
-    <div class="lsec">Player <span class="muted">(optional, tap before the action)</span>${isOneoff(m)?` <button class="lnkb" data-a="editFix" data-id="${esc(f.id)}">Edit teams and players</button>`:''}</div><div class="pchips">${chips}</div>
+    <div class="lsec">Player <span class="muted">(optional, tap before the action)</span>${isOneoff(m)?` <button class="lnkb" data-a="editFix" data-id="${esc(f.id)}">Edit teams and players</button>`:''}</div><div class="pchips">${chips}</div>${subBar(m,side)}
     <div class="lsec">Shots ${tip('shots')}</div>
     <div class="lgrid lg3">${codeShots().map(k=>`<button class="lbtn ${PTS[k]?'sc':'ms'}" data-a="lev" data-id="${k}">${LEV[k][0]}</button>`).join('')}</div>
      <div class="lgrid lgtog"><button class="lbtn tog ${S.lfree?'on':''}" data-a="lfree" aria-pressed="${!!S.lfree}">${S.lfree?'✓ ':''}From a free</button><button class="lbtn tog ${S.l45?'on':''}" data-a="l45" aria-pressed="${!!S.l45}">${S.l45?'✓ ':''}From a ${PBK()}</button></div>
@@ -1333,7 +1339,8 @@ function matchXML(m){
       else if(e.k==='e45')inst(st,10,'45 Entry',[...base,...pos(e)]);
       else if(e.k==='yc')inst(st,5,'Yellow Card',base);
       else if(e.k==='rc')inst(st,5,'Red Card',base);
-      else if(e.k==='att')inst(st,10,'Team Attack',[['team',e.tm],['Period',per]])});
+      else if(e.k==='att')inst(st,10,'Team Attack',[['team',e.tm],['Period',per]]);
+      else if(e.k==='sub')inst(st,5,'Substitution',[['team',e.tm],['Period',per],['Player On',plTxt(e.on)],['Player Off',plTxt(e.off)]])});
     inst(z+10,10,'Period End',[['Period',per]])});
   return `<?xml version="1.0" encoding="UTF-8"?>\n<file><ALL_INSTANCES>${out.join('')}</ALL_INSTANCES></file>\n`}
 const xmlName=m=>((m.teams||[]).map(t=>t.name).join(' v ')||'Game').replace(/[^A-Za-z0-9 \-]/g,'').trim().replace(/\s+/g,'_')+'_'+(m.date||today())+'.xml';
@@ -1513,15 +1520,15 @@ function csvPlayers(m){const usN=m.teams[0].name,KO=isStick()?'puck-outs':'kicko
   m.ev.forEach(e=>{const per=perOf(e),tag=fn=>{[e.pl||'',' TOTAL'].forEach(pl=>{add(e.tm,pl,per,fn);add(e.tm,pl,'M',fn)})};
     if(e.k==='shot')tag(o=>{o.sh++;if(PTS[e.o]){o.sc++;o.tp+=PTS[e.o];if(e.o==='goal')o.g++;else if(e.o==='two')o.two++;else o.p++;if(e.src==='Free')o.fr++;if(isPB(e))o.pb++}else if(e.o==='wide')o.w++;else o.ss++});
     else if(e.k==='ko')tag(o=>{if(e.win===e.tm)o.kw++;else o.kl++});else if(e.k==='tow')tag(o=>o.tw++);else if(e.k==='tol')tag(o=>o.tl++);else if(e.k==='fc')tag(o=>o.fc++);else if(e.k==='yc')tag(o=>o.y++);else if(e.k==='rc')tag(o=>o.r++)});
-  const rows=[['Team','Number','Player','Half','Goals','Points','2-pointers','Total points','Shots','Scores','Wides','Short or saved','Scores from frees',`Scores from ${PBK()}s`,`Own ${KO} won`,`Own ${KO} lost`,'Turnovers won','Turnovers lost','Frees conceded','Yellow cards','Red cards']];
+  const rows=[['Team','Number','Player','Half','Goals','Points','2-pointers','Total points','Shots','Scores','Wides','Short or saved','Scores from frees',`Scores from ${PBK()}s`,`Own ${KO} won`,`Own ${KO} lost`,'Turnovers won','Turnovers lost','Frees conceded','Yellow cards','Red cards','Came on','Went off']];
   const rank=o=>o.pl===' TOTAL'?'~~':o.pl===''?'~':o.pl;
   Object.values(by).sort((a,b)=>(a.tm===usN?0:1)-(b.tm===usN?0:1)||rank(a).localeCompare(rank(b),undefined,{numeric:true})||a.per.localeCompare(b.per)).forEach(o=>{const[num,nm]=o.pl===' TOTAL'?['','Team total']:plNum(o.pl);
-    rows.push([o.tm,num,nm||(o.pl?'':'Not named'),o.per==='M'?'Match':perName(o.per),o.g,o.p,o.two,o.tp,o.sh,o.sc,o.w,o.ss,o.fr,o.pb,o.kw,o.kl,o.tw,o.tl,o.fc,o.y,o.r])});
+    rows.push([o.tm,num,nm||(o.pl?'':'Not named'),o.per==='M'?'Match':perName(o.per),o.g,o.p,o.two,o.tp,o.sh,o.sc,o.w,o.ss,o.fr,o.pb,o.kw,o.kl,o.tw,o.tl,o.fc,o.y,o.r,o.per==='M'&&o.pl&&o.pl!==' TOTAL'?subTimes(m,o.tm,o.pl).on:'',o.per==='M'&&o.pl&&o.pl!==' TOTAL'?subTimes(m,o.tm,o.pl).off:''])});
   return csvJoin(rows)}
 function csvEvents(m){const KO=isStick()?'Puck-out':'Kickout',rows=[['Half','Clock','Team','Number','Player','Tag','Outcome','From','Won by','Pitch X (0–145)','Pitch Y (0–90)','Video time']];
   [...m.ev].sort((a,b)=>perOf(a).localeCompare(perOf(b))||(a.t||0)-(b.t||0)||(a.at||0)-(b.at||0)).forEach(e=>{const[num,nm]=plNum(e.pl),t=e.t||0;
-    rows.push([perName(perOf(e)),Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),e.tm,num,nm,e.k==='shot'?'Shot':e.k==='ko'?KO:(LEV[e.k]||[e.k])[0],
-      e.k==='shot'?(OUTL[e.o]||e.o||''):e.k==='ko'?(e.win===e.tm?'Won':'Lost'):'',e.k==='shot'?(e.src==='Free'?'Free':isPB(e)?e.src:e.src==='Play'||!e.src?'Play':e.src):'',e.k==='ko'?e.win||'':'',e.x==null?'':Math.round(e.x*10)/10,e.y==null?'':Math.round(e.y*10)/10,e.vt==null?'':vtFmt(e.vt)])});
+    rows.push([perName(perOf(e)),Math.floor(t/60)+':'+String(Math.floor(t%60)).padStart(2,'0'),e.tm,num,nm,e.k==='shot'?'Shot':e.k==='ko'?KO:e.k==='sub'?'Substitution':(LEV[e.k]||[e.k])[0],
+      e.k==='sub'?subTxt(e):e.k==='shot'?(OUTL[e.o]||e.o||''):e.k==='ko'?(e.win===e.tm?'Won':'Lost'):'',e.k==='shot'?(e.src==='Free'?'Free':isPB(e)?e.src:e.src==='Play'||!e.src?'Play':e.src):'',e.k==='ko'?e.win||'':'',e.x==null?'':Math.round(e.x*10)/10,e.y==null?'':Math.round(e.y*10)/10,e.vt==null?'':vtFmt(e.vt)])});
   return csvJoin(rows)}
 function csvOpen(mid){S.csvM=mid;$('#mdl').innerHTML=`<div class="mod"><h3>Export to a spreadsheet</h3><p class="small muted" style="margin:-6px 0 12px">CSV files open in Excel, Google Sheets and Numbers.</p>
    <div class="grid" style="gap:10px"><button type="button" class="btn" data-a="csvGo" data-id="players">Player stats by half</button><p class="small muted" style="margin:-4px 0 4px">One row per player for each half and the match: scores, shots, wides, ${isStick()?'puck-outs':'kickouts'}, turnovers, fouls and cards, plus team totals.</p>
@@ -1651,7 +1658,7 @@ function sumHTML0(f,m,kind){
      ${discCard(s.ev,usN,them)}
      ${subs?`<div class="card"><h3>Subs</h3><div class="small">${subs}</div></div>`:''}</div></div>
    <div class="card"><h3>Scoring by 10 minutes</h3><p class="small muted" style="margin:0 0 4px">${esc(usN)} on top, ${esc(them)} below.</p>${blocks}</div>`}
-   <div class="card"><h3>Coach’s notes</h3><textarea id="lsnotes" placeholder="${kind==='ht'?'What we change for the 2nd half…':'What we take from this game…'}" ${readOnly?'disabled':''}>${esc(m[notesKey]||'')}</textarea></div>
+   ${subCard(f,m,pers)}<div class="card"><h3>Coach’s notes</h3><textarea id="lsnotes" placeholder="${kind==='ht'?'What we change for the 2nd half…':'What we take from this game…'}" ${readOnly?'disabled':''}>${esc(m[notesKey]||'')}</textarea></div>
    ${S.lsumTxt?`<div class="card"><p class="small">Copying isn’t allowed here. Select the text and copy it.</p><textarea class="bkt" readonly>${esc(sumText(f,m,kind))}</textarea></div>`:''}
    ${S.repMsg?`<p class="small" role="status">${esc(S.repMsg)}</p>`:''}<div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-a="nmOpen" ${empty?'disabled':''}>Name players</button><button class="btn ghost" data-a="cardOpen" data-id="${kind}" ${empty?'disabled':''}>Share image</button><button class="btn ghost" data-a="lsumCopy">${S.lsumCopied?'Copied':'Copy summary'}</button>${waBtn(sumText(f,m,kind))}${kind==='ft'?`<button class="btn ghost" data-a="matchPdf" ${S.repBusy?'disabled':''}>${S.repBusy?'Making PDF…':'Match report (PDF)'}</button>${isOneoff(m)?'':`<button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`}`:''}<button class="btn" data-a="lsumX">Back to tagging</button></div>
   </div></div>`}
@@ -2065,7 +2072,7 @@ V.scout=()=>{const head=sel=>`<div class="head noprint"><h2>Scouting file</h2><s
    </div>
    <div class="card" style="margin-top:16px"><h3 style="font-size:24px">Danger players</h3><p class="small muted" style="margin:2px 0 8px">Players are named or shown by number as they were tagged. Numbers can change from game to game.</p>
     ${players.length?`<div class="scroll"><table><thead><tr><th>Player</th><th class="n">Games</th><th class="n">Scored</th><th class="n">Total</th><th class="n">Shots</th><th class="n">Conv.</th><th class="n">Frees scored</th></tr></thead><tbody>${players.map(q=>`<tr><td><b>${esc(plTxt(q.n))}</b></td><td class="n">${q.games.size}</td><td class="n">${gp(q.g,q.p)}</td><td class="n"><b>${q.tot}</b></td><td class="n">${q.sh}</td><td class="n">${pc(q.g+q.p-q.two,q.sh)}</td><td class="n">${q.fsc}</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">No players tagged on their shots yet.</p>'}</div>
-   <div class="card" style="margin-top:16px"><h3 style="font-size:24px">Games in this file</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th><th>Result</th><th>Tagged in</th></tr></thead><tbody>${P.games.map(g=>`<tr><td>${esc(fDY(g.m.date))}</td><td>${esc(g.them)}</td><td class="n">${g.a.g}-${g.a.p} v ${g.b.g}-${g.b.p}</td><td>${{W:'Won',D:'Drew',L:'Lost'}[g.res]}</td><td class="small">${esc(g.team)}</td></tr>`).join('')}</tbody></table></div></div>
+   ${scoutSubCard(S.scK)}<div class="card" style="margin-top:16px"><h3 style="font-size:24px">Games in this file</h3><div class="scroll"><table><thead><tr><th>Date</th><th>Opponent</th><th class="n">Score</th><th>Result</th><th>Tagged in</th></tr></thead><tbody>${P.games.map(g=>`<tr><td>${esc(fDY(g.m.date))}</td><td>${esc(g.them)}</td><td class="n">${g.a.g}-${g.a.p} v ${g.b.g}-${g.b.p}</td><td>${{W:'Won',D:'Drew',L:'Lost'}[g.res]}</td><td class="small">${esc(g.team)}</td></tr>`).join('')}</tbody></table></div></div>
   </div>`};
 document.addEventListener('change',e=>{if(e.target.id==='scsel'){S.scK=e.target.value;render()}});
 
@@ -2137,7 +2144,7 @@ async function plCardDraw(kind,which){const C=cardCtx(kind),q=(S.plCards||[])[+w
   const sq=!q.pl.startsWith('#')&&T.players.find(z=>z.name===q.pl),num=q.pl.startsWith('#')?q.pl.slice(1):sq&&sq.num?String(sq.num):'',name=q.pl.startsWith('#')?'Number '+q.pl.slice(1):q.pl;
   x.textBaseline='alphabetic';let nx=60;if(num){x.fillStyle='#fff';x.beginPath();x.arc(120,290,60,0,Math.PI*2);x.fill();x.fillStyle='#14211a';x.font='800 64px "Barlow Condensed",sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText(num,120,294);x.textBaseline='alphabetic';nx=210}
   x.textAlign='left';x.fillStyle='#fff';x.fillText(cardFit(x,name,W-nx-60,'800 76px "Barlow Condensed",sans-serif'),nx,300);
-  x.fillStyle='rgba(255,255,255,.8)';x.fillText(cardFit(x,`${q.tm} v ${us?C.them:C.usN}`,W-nx-60,'600 34px Barlow,sans-serif'),nx,346);
+  x.fillStyle='rgba(255,255,255,.8)';x.fillText(cardFit(x,`${q.tm} v ${us?C.them:C.usN}`,W-nx-60,'600 34px Barlow,sans-serif'),nx,346);{const sb=subNote(C.m,q.tm,q.pl);if(sb){x.fillStyle='#f2b81d';x.font='700 28px Barlow,sans-serif';x.fillText(sb,nx,390)}}
   x.fillStyle='#fff';x.font='800 170px "Barlow Condensed",sans-serif';x.fillText(sc.length?gp(g,p):'0-00',60,540);const sw=x.measureText(sc.length?gp(g,p):'0-00').width;
   x.fillStyle='rgba(255,255,255,.85)';x.font='600 36px Barlow,sans-serif';x.fillText(sc.length?`${g*3+p} point${g*3+p===1?'':'s'} in total`:'No scores this time',90+sw,480);x.fillText(fs?`${fs} from frees`:`from ${sh.length} shot${sh.length===1?'':'s'}`,90+sw,528);
   const tiles=[['Shots',String(sh.length)],['Conversion',conv],[isStick()?'Won back':'Won back',String(won)]],tw=(W-120-2*24)/3;
@@ -2192,7 +2199,7 @@ function nmGame(){const f=pickFix('liveF');return f&&liveDoc(f.id)}
 function nmSuggest(m,side,num){if(m.oneoff){const r=((m.roster||{})[side]||[]).find(q=>String(q.num)===String(num));return r&&r.name||''}
   if(side==='us'){const p=T.players.find(q=>String(q.num||'')===String(num));return p?p.name:''}return''}
 function nmOpen(){const m=nmGame();if(!m)return;
-  const sides=[['us',m.teams[0].name],['them',m.teams[1].name]].map(([side,tm])=>{const c={};m.ev.forEach(e=>{if(e.tm===tm&&e.pl&&e.pl.startsWith('#'))c[e.pl.slice(1)]=(c[e.pl.slice(1)]||0)+1});
+  const sides=[['us',m.teams[0].name],['them',m.teams[1].name]].map(([side,tm])=>{const c={};m.ev.forEach(e=>{if(e.tm!==tm)return;[e.pl,e.k==='sub'?e.on:'',e.k==='sub'?e.off:''].forEach(v=>{if(v&&v.startsWith('#'))c[v.slice(1)]=(c[v.slice(1)]||0)+1})});
     return{side,tm,nums:Object.keys(c).sort((a,b)=>+a-+b).map(n=>({n,c:c[n],sug:nmSuggest(m,side,n)}))}});
   const any=sides.some(s=>s.nums.length);let i=0;
   modal(`<h3>Name the numbers</h3><p class="small muted" style="margin:-6px 0 12px">Type a name beside a number and every tag for that number gets the name: summaries, player cards, the scouting file and exports. Leave a box empty to keep the number.</p>
@@ -2202,14 +2209,14 @@ function nmOpen(){const m=nmGame();if(!m)return;
    <div class="acts">${any?'<button type="button" class="btn" data-a="nmSave">Save names</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">${any?'Cancel':'Close'}</button></div>`)}
 function nmSave(){const m0=nmGame();if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),tm={us:m.teams[0].name,them:m.teams[1].name};let n=0;
   document.querySelectorAll('#mdl input[data-num]').forEach(inp=>{const name=inp.value.trim().replace(/^#/,''),side=inp.dataset.side,num=inp.dataset.num;if(!name)return;
-    m.ev.forEach(e=>{if(e.tm===tm[side]&&e.pl==='#'+num){e.pl=name;e.pnum=num;n++}});
+    m.ev.forEach(e=>{if(e.tm!==tm[side])return;if(e.pl==='#'+num){e.pl=name;e.pnum=num;n++}if(e.k==='sub'){if(e.on==='#'+num){e.on=name;n++}if(e.off==='#'+num){e.off=name;n++}}});
     if(m.oneoff){m.roster=m.roster||{};const r=m.roster[side]=m.roster[side]||[];const q=r.find(x=>String(x.num)===num);if(q){if(!q.name)q.name=name}else r.push({num,name})}});
   liveSave(m,true);closeM();S.pairFlash=n?`Named ${n} tag${n===1?'':'s'}.`:'No names were typed, so nothing changed.';render()}
 /* one tag at a time */
 const tgLab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?(isStick()?'Puck-out ':'Kickout ')+(e.win===e.tm?'won':'lost'):(LEV[e.k]||[ELAB[e.k]||e.k])[0];
 function tagsOpen(){const m=nmGame();if(!m)return;const list=m.ev.map((e,i)=>({e,i})).sort((a,b)=>perOf(a.e).localeCompare(perOf(b.e))||(a.e.t||0)-(b.e.t||0));
   modal(`<h3>Tags in this game</h3><p class="small muted" style="margin:-6px 0 10px">Tap a tag to change who it’s for.</p>
-   <div class="tglist">${list.length?list.map(({e,i})=>`<button type="button" class="tgrow" data-a="tagEdit" data-id="${i}"><span class="small muted">${esc(tLab(perOf(e),e.t))}</span><span><b>${esc(tgLab(e))}</b> · ${esc(e.tm)}</span><span class="${e.pl?'':'muted'}">${esc(e.pl?plTxt(e.pl):'No player')}</span></button>`).join(''):'<p class="muted">Nothing tagged yet.</p>'}</div>
+   <div class="tglist">${list.length?list.map(({e,i})=>`${e.k==='sub'?`<div class="tgrow" style="cursor:default"><span class="small muted">${esc(tLab(perOf(e),e.t))}</span><span><b>Sub</b> · ${esc(e.tm)}</span><span>${esc(subTxt(e))}</span></div>`:`<button type="button" class="tgrow" data-a="tagEdit" data-id="${i}"><span class="small muted">${esc(tLab(perOf(e),e.t))}</span><span><b>${esc(tgLab(e))}</b> · ${esc(e.tm)}</span><span class="${e.pl?'':'muted'}">${esc(e.pl?plTxt(e.pl):'No player')}</span></button>`}`).join(''):'<p class="muted">Nothing tagged yet.</p>'}</div>
    <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">Done</button></div>`,true)}
 function tagEdit(i){const m=nmGame(),e=m&&m.ev[+i];if(!e)return;const side=e.tm===m.teams[0].name?'us':'them';
   const known=new Set();m.ev.forEach(x=>{if(x.tm===e.tm&&x.pl)known.add(x.pl)});
@@ -2223,6 +2230,69 @@ function tagSave(i){const m0=nmGame();if(!m0||!m0.ev[+i])return;const m=JSON.par
   const v=t.trim()?(/^#?\d{1,2}$/.test(t.trim())?'#'+t.trim().replace('#',''):t.trim()):pick;e.pl=v;if(!v||v.startsWith('#'))delete e.pnum;
   liveSave(m,true);render();tagsOpen()}
 Object.assign(A,{nmOpen,nmSave,tagsOpen,tagEdit:i=>tagEdit(i),tagSave:i=>tagSave(i)});
+
+/* ---------- substitutions: a Sub button for either team; Sideline View keeps its own team's subs in Minutes played ---------- */
+const subOwnMins=m=>typeof A.mnSub==='function'&&!m.oneoff;   /* Sideline View and the club apps: own team's subs go through Minutes played */
+const subTxt=e=>`${plTxt(e.on)} on for ${plTxt(e.off)}${e.kind==='blood'?' (blood sub)':e.kind==='back'?' (blood sub over)':''}`;
+const chipPl=id=>!id?'':id.startsWith('#')?id:id.startsWith('~')?id.slice(1):((P(id)||{}).name||id);
+function chipNum(id,m,side){if(id.startsWith('#'))return+id.slice(1);if(id.startsWith('~')){const r=((m.roster||{})[side]||[]).find(q=>q.name===id.slice(1));return r&&r.num?+r.num:0}const p=P(id);return p&&p.num?+p.num:0}
+function subEvents(m,tm){return(m.ev||[]).filter(e=>e.k==='sub'&&(!tm||e.tm===tm)).sort((a,b)=>perOf(a).localeCompare(perOf(b))||(a.t||0)-(b.t||0)||(a.at||0)-(b.at||0))}
+/* who is on the pitch for one team, from the subs made with the Sub button (numbers 1–15 start unless the team list says otherwise) */
+function subState(m,tm){const on=new Set(),off=new Set(),came=new Set();subEvents(m,tm).forEach(e=>{if(e.off){on.delete(e.off);off.add(e.off)}if(e.on){on.add(e.on);off.delete(e.on);came.add(e.on)}});return{on,off,came}}
+function subOpenBlood(m,tm){const open=[];subEvents(m,tm).forEach(e=>{if(e.kind==='blood')open.push(e);else if(e.kind==='back'){const i=open.findIndex(x=>x.on===e.off&&x.off===e.on);if(i>=0)open.splice(i,1)}});return open[open.length-1]||null}
+/* SV: own team from Minutes played */
+function subMinsLog(f){const d=f&&(T.minutes||[]).find(x=>x.id===f.id);return d?(d.log||[]).filter(l=>l.on||l.off).map(l=>({mins:true,t:l.t,kind:l.kind==='red'?'red':l.kind,on:l.on?((P(l.on)||{}).name||''):'',off:l.off?((P(l.off)||{}).name||''):''})):[]}
+function subBar(m,side){const tm=side==='us'?m.teams[0].name:m.teams[1].name;
+  if(side==='us'&&subOwnMins(m))return `<div class="subbar"><button type="button" class="btn ghost subb" data-a="subOpen">${SUBI}<span>Sub</span></button><span class="small muted">Your subs are kept in Minutes played, below.</span></div>`;
+  const l=subEvents(m,tm),last=l[l.length-1],bl=subOpenBlood(m,tm);
+  return `<div class="subbar"><button type="button" class="btn ghost subb" data-a="subOpen">${SUBI}<span>Sub</span></button>${bl?`<button type="button" class="btn ghost subb" data-a="subBack">Blood sub over</button>`:''}<span class="small muted">${last?esc(tLab(perOf(last),last.t)+' · '+subTxt(last)):'Numbers 1–15 start. Make a sub to bring on 16 and up.'}</span></div>`}
+const SUBI='<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v14M3 14l4 4 4-4M17 20V6M13 10l4-4 4 4"/></svg>';
+/* after drawing: add buttons for players who came on, grey out players who went off */
+function subChips(){const f=view()==='live'&&pickFix('liveF'),m=f&&liveDoc(f.id),box=document.querySelector('.ltag .pchips');if(!m||!box)return;
+  const side=S.lt||'us',tm=side==='us'?m.teams[0].name:m.teams[1].name;
+  if(side==='us'&&subOwnMins(m)){const d=(T.minutes||[]).find(x=>x.id===f.id);if(!d)return;const on=new Set(Object.entries(d.pl).filter(([,p])=>p.stints&&p.stints.length&&p.stints[p.stints.length-1][1]==null).map(([id])=>id));box.querySelectorAll('.pchip[data-id]').forEach(b=>{const id=b.dataset.id;if(!on.has(id)&&d.pl[id])b.classList.add('bench')});return}
+  const st=subState(m,tm),have=new Set();box.querySelectorAll('.pchip[data-id]').forEach(b=>{const id=b.dataset.id,pl=chipPl(id);have.add(pl);const n=chipNum(id,m,side);
+    if(st.off.has(pl)&&!st.on.has(pl))b.classList.add('bench','subbed');else if(!st.on.has(pl)&&n>15)b.classList.add('bench')});
+  [...st.on].filter(pl=>!have.has(pl)).forEach(pl=>{const b=document.createElement('button');b.type='button';const id=pl.startsWith('#')?pl:m.oneoff?'~'+pl:((T.players.find(p=>p.name===pl)||{}).id||pl);
+    b.className='pchip came'+(S.lpl===id?' on':'');b.dataset.a='lpl';b.dataset.id=id;b.title=pl;b.textContent=pl.startsWith('#')?pl.slice(1):surname(pl);box.appendChild(b)})}
+const _renderS=render;render=function(){_renderS();try{subChips()}catch(e){}};
+function subOpen(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;const side=S.lt||'us',tm=side==='us'?m.teams[0].name:m.teams[1].name;
+  if(side==='us'&&subOwnMins(m)){if(!(T.minutes||[]).some(x=>x.id===f.id))A.mnLive();A.mnSub();return}
+  const chips=[...document.querySelectorAll('.ltag .pchip[data-id]')].map(b=>({pl:chipPl(b.dataset.id),bench:b.classList.contains('bench')}));
+  const onNow=[...new Set(chips.filter(c=>!c.bench).map(c=>c.pl))],bench=[...new Set(chips.filter(c=>c.bench).map(c=>c.pl))].filter(pl=>!onNow.includes(pl));
+  const opt=(l,sel)=>l.map(pl=>`<option value="${esc(pl)}">${esc(plTxt(pl))}</option>`).join('');
+  const tb=k=>`<button type="button" class="ltab ${k===side?'on':''}" data-a="subTeam" data-id="${k}" aria-pressed="${k===side}">${esc(k==='us'?m.teams[0].name:m.teams[1].name)}</button>`;
+  modal(`<h3>Make a sub</h3><p class="small muted" style="margin:-6px 0 10px">${esc(tLab(curHalf(m),clockSecs(m)))}</p><div class="ltabs" style="margin-bottom:12px">${tb('us')}${tb('them')}</div>
+   <div class="grid g2" style="gap:12px"><div><label class="small" for="suboff"><b>Coming off</b></label><select id="suboff" style="width:100%;margin-top:6px"><option value="">Choose…</option>${opt(onNow)}</select><input id="suboff2" placeholder="Or type a number or name" autocomplete="off" style="width:100%;margin-top:6px"></div>
+   <div><label class="small" for="subon"><b>Going on</b></label><select id="subon" style="width:100%;margin-top:6px"><option value="">Choose…</option>${opt(bench)}</select><input id="subon2" placeholder="e.g. 22 or a name" autocomplete="off" style="width:100%;margin-top:6px"></div></div>
+   <fieldset class="subk"><legend class="small"><b>Type</b></legend><label><input type="radio" name="subk" value="sub" checked> Substitution</label><label><input type="radio" name="subk" value="blood"> Blood sub</label></fieldset>
+   <p class="small" id="submsg" role="status" style="margin:6px 0 0"></p>
+   <div class="acts"><button type="button" class="btn" data-a="subSave">Make the sub</button><span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">Cancel</button></div>`)}
+const subVal=(a,b)=>{const t=(($(b)||{}).value||'').trim();if(t)return/^#?\d{1,2}$/.test(t)?'#'+t.replace('#',''):t;return($(a)||{}).value||''};
+function subAdd(m0,e){const m=JSON.parse(JSON.stringify(m0)),c=m.clock||{};m.ev.push({k:'sub',t:clockSecs(m),per:String(c.half||1),at:Date.now(),...vidStamp(),...e});liveSave(m);return m}
+function subSave(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;const side=S.lt||'us',tm=side==='us'?m.teams[0].name:m.teams[1].name;
+  const off=subVal('#suboff','#suboff2'),on=subVal('#subon','#subon2'),kind=(document.querySelector('input[name=subk]:checked')||{}).value||'sub';
+  if(!on||!off){const el=$('#submsg');if(el)el.textContent='Choose who’s coming off and who’s going on.';return}
+  if(on===off){const el=$('#submsg');if(el)el.textContent='That’s the same player twice.';return}
+  subAdd(m,{tm,off,on,kind});closeM();S.ltoast={txt:`Sub · ${tm} · ${plTxt(on)} on for ${plTxt(off)}`,at:Date.now()};render()}
+function subBack(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;const side=S.lt||'us',tm=side==='us'?m.teams[0].name:m.teams[1].name,b=subOpenBlood(m,tm);if(!b)return;
+  subAdd(m,{tm,off:b.on,on:b.off,kind:'back'});render()}
+/* timeline for summaries: both teams, with Sideline View's own subs from Minutes played */
+function subList(m,f,pers){const out=[];subEvents(m).filter(e=>!pers||pers.includes(perOf(e))).forEach(e=>out.push({tm:e.tm,lab:tLab(perOf(e),e.t),txt:subTxt(e)}));
+  if(subOwnMins(m)&&(!pers||pers.length>1))subMinsLog(f).forEach(l=>out.push({tm:m.teams[0].name,lab:Math.round(l.t)+'′',txt:l.kind==='red'?`${plTxt(l.off)} sent off`:!l.off?`${plTxt(l.on)} came on`:!l.on?`${plTxt(l.off)} went off`:`${plTxt(l.on)} on for ${plTxt(l.off)}${l.kind==='blood'?' (blood sub)':''}`}));return out}
+function subCard(f,m,pers){const l=subList(m,f,pers);if(!l.length)return'';const col=tm=>{const x=l.filter(s=>s.tm===tm);return `<div><div class="small" style="font-weight:700;margin-bottom:4px">${esc(tm)}</div>${x.length?x.map(s=>`<div class="small" style="padding:4px 0;border-top:1px solid var(--line)"><span class="muted" style="display:inline-block;min-width:4.2em">${esc(s.lab)}</span>${esc(s.txt)}</div>`).join(''):'<div class="small muted">No subs</div>'}</div>`};
+  return `<div class="card"><h3>Substitutions</h3><div class="grid g2" style="gap:14px">${col(m.teams[0].name)}${col(m.teams[1].name)}</div></div>`}
+/* when a player came on or went off, for player cards and the spreadsheet */
+function subTimes(m,tm,pl){let on='',off='';subEvents(m,tm).forEach(e=>{if(e.on===pl&&!on)on=tLab(perOf(e),e.t);if(e.off===pl)off=tLab(perOf(e),e.t)});return{on,off}}
+function subNote(m,tm,pl){if(!pl)return'';const s=subTimes(m,tm,pl);return s.on&&s.off?`On ${s.on}, off ${s.off}`:s.on?`Came on ${s.on}`:s.off?`Went off ${s.off}`:''}
+Object.assign(A,{subOpen,subSave,subBack,subTeam:k=>{S.lt=k;S.lpl='';closeM();render();subOpen()}});
+
+/* scouting file: who they bring off the bench, and what those players did after coming on */
+function scoutSubCard(key){const by={};let n=0;(S.scAll||[]).forEach(({m})=>{const me=m.teams.find(t=>slug(t.name)===key);if(!me)return;const l=subEvents(m,me.name).filter(e=>e.kind!=='back');if(!l.length)return;n++;
+  l.forEach(e=>{const q=by[e.on]=by[e.on]||{pl:e.on,n:0,times:[],g:0,p:0};q.n++;q.times.push(tLab(perOf(e),e.t));
+    m.ev.forEach(x=>{if(x.k==='shot'&&x.tm===me.name&&x.pl===e.on&&PTS[x.o]&&(perOf(x)>perOf(e)||(perOf(x)===perOf(e)&&(x.t||0)>=(e.t||0)))){if(x.o==='goal')q.g++;else q.p+=PTS[x.o]}})})});
+  const rows=Object.values(by).sort((a,b)=>(b.g*3+b.p)-(a.g*3+a.p)||b.n-a.n);if(!rows.length)return'';
+  return `<div class="card" style="margin-top:16px"><h3 style="font-size:24px">Off the bench</h3><p class="small muted" style="margin:2px 0 8px">Players they brought on, from ${n} game${n===1?'':'s'} with subs tagged.</p><div class="scroll"><table><thead><tr><th>Player</th><th class="n">Times on</th><th>Came on</th><th class="n">Scored after</th></tr></thead><tbody>${rows.map(q=>`<tr><td><b>${esc(plTxt(q.pl))}</b></td><td class="n">${q.n}</td><td class="small">${esc(q.times.join(', '))}</td><td class="n">${q.g||q.p?q.g+'-'+q.p:'—'}</td></tr>`).join('')}</tbody></table></div></div>`}
 
 render();init();
 }
