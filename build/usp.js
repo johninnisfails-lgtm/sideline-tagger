@@ -202,7 +202,7 @@ function cardMap(x,W,oy,k,sh,goalX,us){const pw=90*k,ph=72.5*k,ox=(W-pw)/2,P=(d,
     if(PTS[e.o]){x.beginPath();x.arc(cx,cy,e.o==='goal'?17:12,0,Math.PI*2);x.fillStyle=e.o==='goal'?'#f2b81d':'#fff';x.fill();x.lineWidth=3;x.strokeStyle='#0b2a17';x.stroke();if(e.o==='two'){x.fillStyle='#0b2a17';x.font='800 15px Barlow,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('2',cx,cy+1)}}
     else{x.strokeStyle='#ffd23f';x.lineWidth=5;x.beginPath();x.moveTo(cx-10,cy-10);x.lineTo(cx+10,cy+10);x.moveTo(cx+10,cy-10);x.lineTo(cx-10,cy+10);x.stroke()}});return oy+ph}
 async function plCardDraw(kind,which){const C=cardCtx(kind),q=(S.plCards||[])[+which.slice(3)];if(!C||!q)return null;await cardFonts();
-  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d'),W=1080,H=1350,us=q.tm===C.usN;cardBg(x,W,H,us?C.c1:C.c2);cardHead(x,W,C,'PLAYER CARD');
+  const cv=document.createElement('canvas');cv.width=1080;cv.height=1350;const x=cv.getContext('2d'),W=1080,H=1350,us=q.tm===C.usN;cardBg(x,W,H,us?C.c1:C.c2);cardHead(x,W,C,kind==='ht'?'HALF-TIME PLAYER CARD':'PLAYER CARD');
   const ev=C.s.ev.filter(e=>e.tm===q.tm&&e.pl===q.pl),sh=ev.filter(e=>e.k==='shot'),sc=sh.filter(e=>PTS[e.o]);let g=0,p=0;sc.forEach(e=>{if(e.o==='goal')g++;else p+=PTS[e.o]});
   const fs=sc.filter(e=>e.src==='Free').length,won=ev.filter(e=>e.k==='tow').length+ev.filter(e=>e.k==='ko'&&e.win===e.tm).length,conv=sh.length?Math.round(sc.length/sh.length*100)+'%':'—';
   const sq=!q.pl.startsWith('#')&&T.players.find(z=>z.name===q.pl),num=q.pl.startsWith('#')?q.pl.slice(1):sq&&sq.num?String(sq.num):'',name=q.pl.startsWith('#')?'Number '+q.pl.slice(1):q.pl;
