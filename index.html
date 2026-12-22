@@ -66,6 +66,13 @@ body.lfocus .lbar{display:flex!important}
 .msw[aria-checked="true"] i{background:var(--g)}.msw[aria-checked="true"] i::after{left:21px}
 @media(prefers-reduced-motion:reduce){.msw i,.msw i::after{transition:none}}
 </style>
+<style>
+.nmrows{display:grid;grid-template-columns:minmax(90px,auto) 1fr;gap:8px 12px;align-items:center;margin-bottom:6px}
+.nmrow{display:flex;flex-direction:column;line-height:1.2}.nmrows input{width:100%;min-height:44px}
+.tglist{display:flex;flex-direction:column;max-height:60vh;overflow:auto;border-top:1px solid var(--line)}
+.tgrow{display:grid;grid-template-columns:58px 1fr auto;gap:10px;align-items:center;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:10px 4px;min-height:48px;cursor:pointer;color:var(--ink);font:inherit}
+.tgrow:hover{background:rgba(10,106,56,.06)}
+</style>
 </head>
 <body>
 <style>
@@ -1641,7 +1648,7 @@ function sumHTML0(f,m,kind){
    <div class="card"><h3>Scoring by 10 minutes</h3><p class="small muted" style="margin:0 0 4px">${esc(usN)} on top, ${esc(them)} below.</p>${blocks}</div>`}
    <div class="card"><h3>Coach’s notes</h3><textarea id="lsnotes" placeholder="${kind==='ht'?'What we change for the 2nd half…':'What we take from this game…'}" ${readOnly?'disabled':''}>${esc(m[notesKey]||'')}</textarea></div>
    ${S.lsumTxt?`<div class="card"><p class="small">Copying isn’t allowed here. Select the text and copy it.</p><textarea class="bkt" readonly>${esc(sumText(f,m,kind))}</textarea></div>`:''}
-   ${S.repMsg?`<p class="small" role="status">${esc(S.repMsg)}</p>`:''}<div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-a="cardOpen" data-id="${kind}" ${empty?'disabled':''}>Share image</button><button class="btn ghost" data-a="lsumCopy">${S.lsumCopied?'Copied':'Copy summary'}</button>${waBtn(sumText(f,m,kind))}${kind==='ft'?`<button class="btn ghost" data-a="matchPdf" ${S.repBusy?'disabled':''}>${S.repBusy?'Making PDF…':'Match report (PDF)'}</button>${isOneoff(m)?'':`<button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`}`:''}<button class="btn" data-a="lsumX">Back to tagging</button></div>
+   ${S.repMsg?`<p class="small" role="status">${esc(S.repMsg)}</p>`:''}<div class="acts" style="justify-content:flex-end;flex-wrap:wrap"><button class="btn ghost" data-a="nmOpen" ${empty?'disabled':''}>Name players</button><button class="btn ghost" data-a="cardOpen" data-id="${kind}" ${empty?'disabled':''}>Share image</button><button class="btn ghost" data-a="lsumCopy">${S.lsumCopied?'Copied':'Copy summary'}</button>${waBtn(sumText(f,m,kind))}${kind==='ft'?`<button class="btn ghost" data-a="matchPdf" ${S.repBusy?'disabled':''}>${S.repBusy?'Making PDF…':'Match report (PDF)'}</button>${isOneoff(m)?'':`<button class="btn ghost" data-a="svSend" data-id="${esc(m.id)}">Send to Sideline View</button>`}`:''}<button class="btn" data-a="lsumX">Back to tagging</button></div>
   </div></div>`}
 function sumText(f,m,kind){const usN=m.teams[0].name,them=m.teams[1].name,pers=kind==='ht'?['1']:['1','2'],s=sumStats(m,pers),s1=kind==='ft'?sumStats(m,['1']):null,U=s.us,O=s.them;
   const L=[`${kind==='ht'?'HALF-TIME':'FULL-TIME'} SUMMARY · ${usN} v ${them} · ${fD(f.date)}`,`${usN} ${U.txt} (${U.t})  ${them} ${O.txt} (${O.t})`+(s1?`  ·  HT ${s1.us.txt}–${s1.them.txt}`:''),''];
@@ -2155,7 +2162,7 @@ function moreOpen(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;con
   const b=(k,l)=>`<button type="button" class="btn ghost" data-a="lmoreGo" data-id="${k}">${l}</button>`;
   const sw=(k,on,l,sub)=>`<button type="button" class="msw" data-a="lmoreT" data-id="${k}" role="switch" aria-checked="${on}"><span><b>${l}</b><small>${sub}</small></span><i aria-hidden="true"></i></button>`;
   modal(`<h3>More</h3>
-   <div class="lsec" style="margin-top:0">This match</div><div class="mgrid">${b('lhalf',half===1?'Start 2nd half':'Back to 1st half')}${b('ht','Half-time summary')}${b('ft','Full-time summary')}${b('stats','Live stats')}${b('rclock','Reset clock')}${b('rscore','Reset score')}</div>
+   <div class="lsec" style="margin-top:0">This match</div><div class="mgrid">${b('lhalf',half===1?'Start 2nd half':'Back to 1st half')}${b('ht','Half-time summary')}${b('ft','Full-time summary')}${b('stats','Live stats')}${b('rclock','Reset clock')}${b('rscore','Reset score')}${b('names','Name the numbers')}${b('tags','Edit tags')}</div>
    <div class="lsec">Tools</div><div class="mgrid">${b('pair','Two phones')}${b('vid','Tag from video')}${MOREX.map(fn=>fn(m)).join('')}</div>
    <div class="lsec">Settings</div>
    ${sw('focus',!!S.lfoc,'Match mode','Hides the menus and keeps a slim scoreboard at the top')}
@@ -2163,7 +2170,7 @@ function moreOpen(){const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;con
    ${sw('ask',askWhere(),'Ask where on the pitch','After each tag, tap where it happened')}
    ${!dual||mySide==='both'?sw('autoSw',xGet('autoSw')!=='0','Switch team automatically','When the ball changes hands'):''}
    <div class="acts"><span class="sp"></span><button type="button" class="btn" data-a="closeM">Done</button></div>`)}
-function moreGo(k){closeM();const go={lhalf:()=>A.lhalf(),ht:()=>A.lsum('ht'),ft:()=>A.lsum('ft'),stats:()=>A.ltalGo(),rclock:()=>A.lrstClock(),rscore:()=>A.lrstScore(),pair:()=>A.pairOpen(),vid:()=>A.vidOpen()}[k];if(go)go()}
+function moreGo(k){closeM();const go={lhalf:()=>A.lhalf(),ht:()=>A.lsum('ht'),ft:()=>A.lsum('ft'),stats:()=>A.ltalGo(),rclock:()=>A.lrstClock(),rscore:()=>A.lrstScore(),pair:()=>A.pairOpen(),vid:()=>A.vidOpen(),names:()=>A.nmOpen(),tags:()=>A.tagsOpen()}[k];if(go)go()}
 function moreT(k){if(k==='focus')lfocSet(!S.lfoc);
   else if(k==='tagPl'){const on=tagPl();xSet('tagPl',on?'0':'1');if(on)S.lpl=null}
   else if(k==='ask'){try{localStorage.setItem('tagAskWhere',askWhere()?'0':'1')}catch(e){}}
@@ -2173,6 +2180,43 @@ const _lclockC=A.lclock;
 Object.assign(A,{lmore:()=>moreOpen(),lmoreGo:k=>moreGo(k),lmoreT:k=>moreT(k),lfoc:()=>lfocSet(!S.lfoc),
   lclock:(...a)=>{const f=pickFix('liveF'),m=f&&liveDoc(f.id),was=!!(m&&m.clock&&m.clock.run);_lclockC(...a);
     if(m&&!was&&!S.lfoc&&!S.lfocNo&&window.matchMedia&&matchMedia('(max-width: 820px)').matches)lfocSet(true)}});
+
+/* ---------- name the numbers: put names on tags saved with just a player number, and fix single tags ---------- */
+function nmGame(){const f=pickFix('liveF');return f&&liveDoc(f.id)}
+function nmSuggest(m,side,num){if(m.oneoff){const r=((m.roster||{})[side]||[]).find(q=>String(q.num)===String(num));return r&&r.name||''}
+  if(side==='us'){const p=T.players.find(q=>String(q.num||'')===String(num));return p?p.name:''}return''}
+function nmOpen(){const m=nmGame();if(!m)return;
+  const sides=[['us',m.teams[0].name],['them',m.teams[1].name]].map(([side,tm])=>{const c={};m.ev.forEach(e=>{if(e.tm===tm&&e.pl&&e.pl.startsWith('#'))c[e.pl.slice(1)]=(c[e.pl.slice(1)]||0)+1});
+    return{side,tm,nums:Object.keys(c).sort((a,b)=>+a-+b).map(n=>({n,c:c[n],sug:nmSuggest(m,side,n)}))}});
+  const any=sides.some(s=>s.nums.length);let i=0;
+  modal(`<h3>Name the numbers</h3><p class="small muted" style="margin:-6px 0 12px">Type a name beside a number and every tag for that number gets the name: summaries, player cards, the scouting file and exports. Leave a box empty to keep the number.</p>
+   ${any?sides.map(s=>s.nums.length?`<div class="lsec">${esc(s.tm)}</div><div class="nmrows">${s.nums.map(q=>{const id='nm'+(i++);return`<label class="nmrow" for="${id}"><b>No. ${esc(q.n)}</b><span class="small muted">${q.c} tag${q.c===1?'':'s'}</span></label><input id="${id}" data-side="${s.side}" data-num="${esc(q.n)}" value="${esc(q.sug)}" placeholder="Name" autocomplete="off">`}).join('')}</div>`:'').join('')
+     :'<p>Every tag in this game already has a name, or no players were tagged.</p>'}
+   <p class="small muted" style="margin:12px 0 0">Need to change just one tag? <button type="button" class="lnkb" data-a="tagsOpen">Go through the tags one by one</button></p>
+   <div class="acts">${any?'<button type="button" class="btn" data-a="nmSave">Save names</button>':''}<span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">${any?'Cancel':'Close'}</button></div>`)}
+function nmSave(){const m0=nmGame();if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),tm={us:m.teams[0].name,them:m.teams[1].name};let n=0;
+  document.querySelectorAll('#mdl input[data-num]').forEach(inp=>{const name=inp.value.trim().replace(/^#/,''),side=inp.dataset.side,num=inp.dataset.num;if(!name)return;
+    m.ev.forEach(e=>{if(e.tm===tm[side]&&e.pl==='#'+num){e.pl=name;e.pnum=num;n++}});
+    if(m.oneoff){m.roster=m.roster||{};const r=m.roster[side]=m.roster[side]||[];const q=r.find(x=>String(x.num)===num);if(q){if(!q.name)q.name=name}else r.push({num,name})}});
+  liveSave(m,true);closeM();S.pairFlash=n?`Named ${n} tag${n===1?'':'s'}.`:'No names were typed, so nothing changed.';render()}
+/* one tag at a time */
+const tgLab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?(isStick()?'Puck-out ':'Kickout ')+(e.win===e.tm?'won':'lost'):(LEV[e.k]||[ELAB[e.k]||e.k])[0];
+function tagsOpen(){const m=nmGame();if(!m)return;const list=m.ev.map((e,i)=>({e,i})).sort((a,b)=>perOf(a.e).localeCompare(perOf(b.e))||(a.e.t||0)-(b.e.t||0));
+  modal(`<h3>Tags in this game</h3><p class="small muted" style="margin:-6px 0 10px">Tap a tag to change who it’s for.</p>
+   <div class="tglist">${list.length?list.map(({e,i})=>`<button type="button" class="tgrow" data-a="tagEdit" data-id="${i}"><span class="small muted">${esc(tLab(perOf(e),e.t))}</span><span><b>${esc(tgLab(e))}</b> · ${esc(e.tm)}</span><span class="${e.pl?'':'muted'}">${esc(e.pl?plTxt(e.pl):'No player')}</span></button>`).join(''):'<p class="muted">Nothing tagged yet.</p>'}</div>
+   <div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">Done</button></div>`,true)}
+function tagEdit(i){const m=nmGame(),e=m&&m.ev[+i];if(!e)return;const side=e.tm===m.teams[0].name?'us':'them';
+  const known=new Set();m.ev.forEach(x=>{if(x.tm===e.tm&&x.pl)known.add(x.pl)});
+  if(m.oneoff)((m.roster||{})[side]||[]).forEach(r=>{if(r.name)known.add(r.name);else if(r.num)known.add('#'+r.num)});else if(side==='us')T.players.forEach(p=>known.add(p.name));
+  const opts=[...known].sort((a,b)=>(a.startsWith('#')?1:0)-(b.startsWith('#')?1:0)||(a.startsWith('#')?+a.slice(1)-+b.slice(1):a.localeCompare(b)));
+  modal(`<h3>${esc(tgLab(e))} · ${esc(e.tm)}</h3><p class="small muted" style="margin:-6px 0 12px">${esc(tLab(perOf(e),e.t))}. Now: <b>${esc(e.pl?plTxt(e.pl):'No player')}</b></p>
+   <label class="small" for="tgpick"><b>Who was it?</b></label><select id="tgpick" style="width:100%;margin:6px 0 10px"><option value="">No player</option>${opts.map(o=>`<option value="${esc(o)}" ${o===e.pl?'selected':''}>${esc(plTxt(o))}</option>`).join('')}</select>
+   <label class="small" for="tgnew"><b>Or type a name or number</b></label><input id="tgnew" placeholder="e.g. Seán Murphy or 14" autocomplete="off" style="width:100%;margin-top:6px">
+   <div class="acts"><button type="button" class="btn" data-a="tagSave" data-id="${+i}">Save</button><button type="button" class="btn ghost" data-a="tagsOpen">Back to the list</button><span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">Cancel</button></div>`)}
+function tagSave(i){const m0=nmGame();if(!m0||!m0.ev[+i])return;const m=JSON.parse(JSON.stringify(m0)),e=m.ev[+i],t=($('#tgnew')||{}).value||'',pick=($('#tgpick')||{}).value||'';
+  const v=t.trim()?(/^#?\d{1,2}$/.test(t.trim())?'#'+t.trim().replace('#',''):t.trim()):pick;e.pl=v;if(!v||v.startsWith('#'))delete e.pnum;
+  liveSave(m,true);render();tagsOpen()}
+Object.assign(A,{nmOpen,nmSave,tagsOpen,tagEdit:i=>tagEdit(i),tagSave:i=>tagSave(i)});
 
 render();init();
 }
