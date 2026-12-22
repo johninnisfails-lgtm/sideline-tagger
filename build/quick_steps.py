@@ -26,7 +26,7 @@ function qsGo(){const q=S.qsv||{},one=!!S.qsOne,set=realClub(),t=v=>String(v||''
 cut("  if(!f)return startList()+`<div class=\"head\"><h2>Live match tagging</h2></div>", "\n  const m=liveDoc(f.id)", "  if(!f||S.qs)return quickStart(f);")
 rep('<div class="head"><h2>Live match tagging</h2><span class="sp"></span><select id="livefix"', '<div class="head"><h2>Live match tagging</h2><span class="sp"></span><button class="btn ghost" data-a="qsNew">+ New match</button><select id="livefix"')
 # first-time hint on the tagging card
-rep('<div class="card ltag ${side===\'us\'?\'us\':\'opp\'}">', '<div class="card ltag ${side===\'us\'?\'us\':\'opp\'}">${xGet(\'hint1\')===\'1\'?\'\':`<div class="drule" role="note"><div class="drh"><b>How to tag</b><button type="button" class="lnkb" data-a="hint1">Got it</button></div><p>1. Tap the team with the ball. 2. Tap the player’s number if you know it (you can skip this). 3. Tap what happened.</p><p>If the pitch pops up, tap where it happened or tap Skip. Made a mistake? Tap Undo.</p></div>`}')
+rep('<div class="card ltag ${side===\'us\'?\'us\':\'opp\'}${tagPl()?\'\':\' nopl\'}">', '<div class="card ltag ${side===\'us\'?\'us\':\'opp\'}${tagPl()?\'\':\' nopl\'}">${xGet(\'hint1\')===\'1\'?\'\':`<div class="drule" role="note"><div class="drh"><b>How to tag</b><button type="button" class="lnkb" data-a="hint1">Got it</button></div><p>1. Tap the team with the ball. 2. Tap the player’s number if you know it (you can skip this). 3. Tap what happened.</p><p>If the pitch pops up, tap where it happened or tap Skip. Made a mistake? Tap Undo.</p></div>`}')
 # install banner only off the tagging screen
 rep("+(['live','fixtures'].includes(view())?installCard():'')}", "+(['fixtures','teams'].includes(view())?installCard():'')}")
 # actions and inputs
@@ -44,4 +44,4 @@ rep(".stack td:empty{display:none}.sync{display:none}", ".stack td:empty{display
 rep("${isStandalone()?'':'<button type=\"button\" class=\"lnkb\" data-a=\"install\">Install on this phone</button>'}</p></form>`}", "</p></form>`}")
 rep("<p>1. Tap the team with the ball. 2. Tap the player’s number if you know it (you can skip this). 3. Tap what happened.</p>", "<p>1. Tap the team with the ball.<br>2. Tap the player’s number if you know it (you can skip this).<br>3. Tap what happened.</p>")
 # printable grid map, opened from beside the Grid button
-rep('<span>Grid</span></button><button class="btn ghost lvb" data-a="pairOpen">', '<span>Grid</span></button><a class="btn ghost lvb" href="grid-map.html?sport=${isStick()?\'h\':\'f\'}" target="_blank" rel="noopener" style="text-decoration:none">Print grid map</a><button class="btn ghost lvb" data-a="pairOpen">')
+rep('const MOREX=[];', 'const MOREX=[()=>`<a class="btn ghost" href="grid-map.html?sport=${isStick()?\'h\':\'f\'}" target="_blank" rel="noopener" style="text-decoration:none">Print grid map</a>`];')
