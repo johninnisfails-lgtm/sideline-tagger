@@ -52,3 +52,10 @@ The steps are in `build/tagger_steps.py` (the cut-down tagger), `build/teams_ste
 | `voice/` | Offline voice recognition (Vosk) and its licences |
 | `build/` | The build script that makes `index.html` from Sideline View |
 | `netlify.toml`, `robots.txt` | Hosting settings |
+
+## Extras only in the tagger
+
+- **Two phones**: two people tag one game on two phones and join the tags up with a moving QR code (or a file), with no internet. Tags already on the phone are skipped, so it can be done at half time and again at full time. Code: `build/usp.js` (`pair*`), QR libraries in `libs/` (qrcode-generator, MIT; jsQR, Apache 2.0).
+- **Scouting file** (`#scout`): a report on any team from every game tagged against them, across all teams on the phone. Print or save as PDF.
+- **Tag from video**: open a match video on the device; the clock follows the video, tags keep their video time (`vt`, also in the CSV), and there are keyboard shortcuts.
+- **Player cards**: a share image for each player in the Share an image window.
