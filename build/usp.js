@@ -9,6 +9,7 @@ async function zip64(str){const u=new TextEncoder().encode(str);if(typeof Compre
 async function unzip64(s){const u=b64d(s.slice(1));if(s[0]==='p')return new TextDecoder().decode(u);
   if(typeof DecompressionStream==='undefined')throw new Error('This phone’s browser is too old to read that code. Use “Send as a file” on the other phone instead.');
   const st=new Blob([u]).stream().pipeThrough(new DecompressionStream('deflate-raw'));return await new Response(st).text()}
+const xsafe=t=>String(t||'').replace(/[^A-Za-z0-9 \-]/g,'').replace(/\s+/g,' ').trim();
 const plTxt=pl=>!pl?'Not named':pl.startsWith('#')?'No. '+pl.slice(1):pl;
 const gp=(g,p)=>g+'-'+p;
 function modal(html,wide){$('#mdl').innerHTML=`<div class="mod"${wide?' style="max-width:760px"':''} role="dialog">${html}</div>`;$('#mdl').classList.add('show')}
@@ -39,7 +40,7 @@ async function pairSend(){const m=pairGame();if(!m||!m.ev.length)return;pairStop
     const st=$('#pairstep');if(st)st.textContent=n>1?`Code ${PAIR.i+1} of ${n}, changing by itself`:'';PAIR.i=(PAIR.i+1)%n};
   const msg=$('#pairmsg');if(msg)msg.textContent=`${m.ev.length} tag${m.ev.length===1?'':'s'} from ${m.teams[0].name} v ${m.teams[1].name}.`;
   draw();if(n>1)PAIR.timer=setInterval(draw,450)}
-async function pairFile(){const m=pairGame();if(!m)return;const p=pairPack(m),nm=fsafe(`Tags ${m.teams[0].name} v ${m.teams[1].name}`)+'.json',txt=JSON.stringify(p);
+async function pairFile(){const m=pairGame();if(!m)return;const p=pairPack(m),nm=xsafe(`Tags ${m.teams[0].name} v ${m.teams[1].name}`)+'.json',txt=JSON.stringify(p);
   try{const file=new File([txt],nm,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file],title:'Tags for the other phone'});return}}catch(e){if(e&&e.name==='AbortError')return}
   await xDownload(nm,new TextEncoder().encode(txt),'application/json')}
 async function pairScan(){pairStop();PAIR.got={};PAIR.sid='';PAIR.n=0;
@@ -84,9 +85,10 @@ function pairMerge(){const p=S.pairIn;if(!p)return;const sel=$('#pairto'),to=sel
 document.addEventListener('change',async e=>{if(e.target.id!=='pairf')return;const f=e.target.files&&e.target.files[0];if(!f)return;const txt=await f.text();if(!pairSniff(txt)){pairStop();modal(`<h3>Two phones</h3><p>That isn’t a tags file from the tagger.</p><div class="acts"><span class="sp"></span><button type="button" class="btn ghost" data-a="closeM">Close</button></div>`)}});
 
 /* ---------- scouting file: everything you’ve tagged about one team, from every team on this phone ---------- */
+/* where the scouting file looks: this team's games (the standalone tagger also looks in every other team on the phone) */
+async function scoutSources(){return[{label:CLUB.short||CLUB.name||'This team',ms:T.matches}]}
 async function scoutLoad(){if(S.scBusy)return;S.scBusy=1;await new Promise(r=>setTimeout(r,0));const all=[];
-  for(const t of TEAMS.list){let ms=[];if(t.id===TEAMS.cur)ms=T.matches;else{try{const d=await kvGet('data:'+t.id)||{};ms=Array.isArray(d.matches)?mergeM(d.matches):[]}catch(e){}}
-    ms.forEach(m=>{if((m.ev||[]).length&&(m.teams||[]).length===2)all.push({m,team:tLabel(t),tid:t.id})})}
+  for(const src of await scoutSources())(src.ms||[]).forEach(m=>{if((m.ev||[]).length&&(m.teams||[]).length===2)all.push({m,team:src.label})});
   S.scAll=all;S.scBusy=0;render()}
 function scoutNames(){const by={};(S.scAll||[]).forEach(({m})=>m.teams.forEach(t=>{const k=slug(t.name);if(!k)return;const o=by[k]=by[k]||{k,n:0,nm:{}};o.n++;o.nm[t.name]=(o.nm[t.name]||0)+1}));
   return Object.values(by).map(o=>({k:o.k,n:o.n,name:Object.entries(o.nm).sort((a,b)=>b[1]-a[1])[0][0]})).sort((a,b)=>b.n-a.n||a.name.localeCompare(b.name))}
@@ -120,7 +122,7 @@ V.scout=()=>{const head=sel=>`<div class="head noprint"><h2>Scouting file</h2><s
   const sel=`<select id="scsel" aria-label="Team to scout" style="width:auto;max-width:100%">${names.map(x=>`<option value="${esc(x.k)}" ${x.k===S.scK?'selected':''}>${esc(x.name)} (${x.n} game${x.n===1?'':'s'})</option>`).join('')}</select><button class="btn" data-a="scPrint">Print or save as PDF</button>`;
   const bar=(l,v)=>`<div class="scsrc"><span>${l}</span><div class="scbar"><i style="width:${srcT?Math.round(v/srcT*100):0}%"></i></div><b>${v} (${pc(v,srcT)})</b></div>`;
   return head(sel)+`<div class="scfile">
-   <div class="card schead"><div class="small muted">SCOUTING FILE · ${esc(CODES[CODE()]||'')}</div><h2 style="margin:2px 0 4px;font-size:34px">${esc(nm)}</h2><p class="small muted" style="margin:0">From ${n} game${n===1?'':'s'} tagged${teams.length>1||teams[0]!==tLabel(curTeam())?` across ${teams.map(esc).join(', ')}`:''}. Made ${fDY(today())}.</p></div>
+   <div class="card schead"><div class="small muted">SCOUTING FILE · ${esc(CODES[CODE()]||'')}</div><h2 style="margin:2px 0 4px;font-size:34px">${esc(nm)}</h2><p class="small muted" style="margin:0">From ${n} game${n===1?'':'s'} tagged${teams.length>1?` across ${teams.map(esc).join(', ')}`:''}. Made ${fDY(today())}.</p></div>
    <div class="atiles">${[['Games',n,`${rec.W}W ${rec.D}D ${rec.L}L`],['Avg scored',per(sumF,n),'points per game'],['Avg conceded',per(sumA,n),'points per game'],['Shot conversion',pc(P.forS.filter(scd).length,P.forS.length),`${P.forS.length} shots`],['Goals',goals,`${per(goals,n)} per game`],[isStick()?'Puck-out retention':'Kickout retention',pc(koW,P.ownKO.length),`${P.ownKO.length} of their own`],['Turnovers',`+${P.tow} / −${P.tol}`,'won / lost'],['Frees conceded',per(P.fc,n),`per game${P.yc+P.rc?` · ${P.yc} yellow, ${P.rc} red`:''}`]].map(([l,v,s])=>`<div class="card"><div class="small muted">${l}</div><b class="cond">${v}</b><div class="small muted">${s}</div></div>`).join('')}</div>
    <div class="grid g2" style="margin-top:16px">
     <div class="card"><h3 style="font-size:24px">How they score</h3><p class="small muted" style="margin:2px 0 10px">Points from each source, all games.</p>${bar('From play',P.src.Play)}${bar('Frees',P.src.Free)}${bar(isStick()?'65s':'45s',P.src.PB)}</div>
@@ -172,7 +174,7 @@ document.addEventListener('change',e=>{if(e.target.id==='vidpause'){S.vidPause=e
 function vidSet(h){const m=pairGame(),v=vidEl();if(!m||!v)return;const c=JSON.parse(JSON.stringify(m));c.vid={...(c.vid||{}),['o'+h]:Math.round(v.currentTime*10)/10};c.clock={...(c.clock||{}),half:+vidHalfAt(c,v.currentTime),run:false,base:0,at:0};liveSave(c);render()}
 function vidKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(t&&(t.isContentEditable||/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)))return;if($('#mdl').classList.contains('show'))return;
   const m=pairGame(),v=vidEl();if(!v||!vidOn(m))return;const k=e.key,lk=k.length===1?k.toLowerCase():k;let done=true;
-  const ev=x=>{if(x==='two'&&!codeShots().includes('two'))return;if(S.vidNum){const n=S.vidNum,side=S.lt||'us';if(isOneoff(m)){const r=((m.roster||{})[side]||[]).find(q=>String(q.num)===n);S.lpl=r&&r.name?'~'+r.name:'#'+n}else if(side==='us'){const p=squad().find(q=>String(q.num||'')===n);S.lpl=p?p.id:'#'+n}else S.lpl='#'+n;S.vidNum=''}A.lev(x)};
+  const ev=x=>{if(x==='two'&&!codeShots().includes('two'))return;if(S.vidNum){const n=S.vidNum,side=S.lt||'us';if(m.oneoff){const r=((m.roster||{})[side]||[]).find(q=>String(q.num)===n);S.lpl=r&&r.name?'~'+r.name:'#'+n}else if(side==='us'){const p=squad().find(q=>String(q.num||'')===n);S.lpl=p?p.id:'#'+n}else S.lpl='#'+n;S.vidNum=''}A.lev(x)};
   if(k===' '){v.paused?v.play().catch(()=>{}):v.pause()}else if(k==='ArrowLeft')v.currentTime=Math.max(0,v.currentTime-(e.shiftKey?15:5));else if(k==='ArrowRight')v.currentTime+=e.shiftKey?15:5;
   else if(k===',')v.currentTime=Math.max(0,v.currentTime-1);else if(k==='.')v.currentTime+=1;
   else if(/^[0-9]$/.test(k)){S.vidNum=((S.vidNum||'')+k).slice(-2);clearTimeout(S.vidNT);S.vidNT=setTimeout(()=>{S.vidNum='';render()},3000);render()}
@@ -180,7 +182,7 @@ function vidKey(e){if(e.ctrlKey||e.metaKey||e.altKey)return;const t=e.target;if(
   else if({p:'point',g:'goal',w:'wide',s:'short',t:'two',k:'kow',j:'kol',n:'tow',m:'tol',c:'fc',e:'e45',y:'yc',r:'rc'}[lk])ev({p:'point',g:'goal',w:'wide',s:'short',t:'two',k:'kow',j:'kol',n:'tow',m:'tol',c:'fc',e:'e45',y:'yc',r:'rc'}[lk]);
   else if(lk==='f')A.lfree();else if(lk==='z')A.lundo();else done=false;
   if(done)e.preventDefault()}
-document.addEventListener('keydown',vidKey);
+window.addEventListener('keydown',vidKey);
 document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('vidkeys'))S.vidKO=e.target.open},true);
 
 /* ---------- player cards: one share image per player ---------- */
@@ -220,3 +222,7 @@ const _cardDraw=cardDraw;cardDraw=function(kind,which){return String(which).star
 /* ---------- actions ---------- */
 Object.assign(A,{pairOpen,pairSend,pairFile,pairScan,pairMerge,pairOk:()=>{S.pairFlash='';render()},scPrint:()=>{document.body.classList.add('pscout');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pscout'),500)},50)},
   vidOpen,vidSet:h=>vidSet(h),vidSeek:t=>{const v=vidEl();if(v){v.currentTime=Math.max(0,+t-5);v.play().catch(()=>{})}},vidClose:()=>{const v=vidEl();if(v){v.pause();v.removeAttribute('src');v.dataset.url='';v.load()}if(S.vid&&S.vid.url)URL.revokeObjectURL(S.vid.url);S.vid=null;render()}});
+
+/* the scouting page, and tags files from the other phone opened from Send & backup */
+VIEWS.push('scout');
+const _bkLoad=bkLoad;bkLoad=function(txt,name){if(pairSniff(txt))return;return _bkLoad(txt,name)};
