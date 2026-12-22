@@ -37,6 +37,7 @@ exec(open(sys.argv[0].replace('build_tagger.py', 'tagger_steps.py'), encoding='u
 exec(open(sys.argv[0].replace('build_tagger.py', 'teams_steps.py'), encoding='utf-8').read())
 exec(open(sys.argv[0].replace('build_tagger.py', 'oneoff_steps.py'), encoding='utf-8').read())
 exec(open(sys.argv[0].replace('build_tagger.py', 'quick_steps.py'), encoding='utf-8').read())
+exec(open(sys.argv[0].replace('build_tagger.py', 'usp_steps.py'), encoding='utf-8').read())
 
 open(out_path, 'w', encoding='utf-8').write(H)
 print('built', out_path, len(H), 'bytes')
