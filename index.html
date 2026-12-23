@@ -882,7 +882,7 @@ function vBar(){if(!S.voice)return'';return `<div class="vc-vbar" role="region" 
   <form class="vc-vform" id="vc-vform"><input id="vin" autocomplete="off" placeholder="Or type a tag, e.g. point seven" aria-label="Type a voice command"><button class="btn vc-vsm">Go</button></form></div>`}
 document.addEventListener('submit',e=>{if(e.target.id!=='vc-vform')return;e.preventDefault();const i=$('#vin');const v=i.value.trim();if(!v)return;const ok=vDo([v]);const j=$('#vin');if(j){if(ok)j.value='';else j.value=v;j.focus()}});
 
-addEventListener('hashchange',()=>{if(S.voice)vStop()});
+addEventListener('hashchange',()=>{S.attScr=null;if(S.voice)vStop()});
 /* ---------- analysis (XML from XML-supported software) ---------- */
 const DEF_OPP=[];
 const ATEAMS=()=>{const m=new Map([['own',CLUB.short],...DEF_OPP]);T.oppteams.forEach(t=>{if(t.name&&!m.has(t.id))m.set(t.id,t.name)});return[...m]};
@@ -1188,7 +1188,7 @@ V.live=()=>{
   const hint=e=>e.k==='shot'?'Tap where the shot was taken.':e.k==='ko'?'Tap where the kickout landed.':'Tap where it happened.';
   const sheet=S.lplace&&last?`<div class="lsheet" role="dialog" aria-modal="true" aria-label="Place on the pitch"><div class="lsheet-in">
      <div class="lsheet-h"><div style="flex:1;min-width:0"><div class="small muted">Where on the pitch?</div><b style="font-size:19px">${esc(lab(last))}</b> <span class="small muted">${esc(last.tm)}${last.pl?' · '+esc(last.pl):''}</span></div><button class="btn ghost" data-a="lundo">Undo</button><button class="btn" data-a="lskip">Skip</button></div>
-     <p class="small" style="margin:2px 0 6px">${hint(last)} <span class="muted">${esc(usN)} attack →</span></p>
+     <p class="small" style="margin:2px 0 6px">${hint(last)} <span class="muted">${esc(usN)} attack ${endsFlip(m)?'←':'→'} <button type="button" class="lnkb" data-a="lends">Switch ends</button></span></p>
      <div id="lplace">${pitchFull(dots,'Place on the pitch').replace('</svg>',vLiveGrid()+'</svg>')}</div></div></div>`:'';
   const toast=S.ltoast?`<div class="ltoast" role="status"><span>✓ ${esc(S.ltoast.txt)}</span><button type="button" data-a="${S.ltoast.act||'lundo'}">Undo</button></div>`:'';
   return xflash()+head+`<div class="lbar" aria-hidden="true"><span><span class="small">${esc(usN)}</span> <b class="cond">${a.g}-${a.p}</b></span><span class="lbar-c"><b class="cond" id="lclock2">${mmss(clockSecs(m))}</b> <span class="small">${perShort(half)}</span></span><span><b class="cond">${b.g}-${b.p}</b> <span class="small">${esc(them)}</span></span><button class="btn ${c.run?'ghost':''}" data-a="lclock"${S.lfoc?'':' tabindex="-1"'}>${c.run?'Pause':'Start'}</button>${S.lfoc?'<button type="button" class="lbx" data-a="lfoc" aria-label="Leave match mode" title="Leave match mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>':''}</div>
@@ -1210,7 +1210,7 @@ V.live=()=>{
     <div class="lgrid lg3">${['fc','yc','rc'].map(k=>`<button class="lbtn ${k}" data-a="lev" data-id="${k}">${LEV[k][0]}</button>`).join('')}</div>
     
     </div>
-   <div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="font-size:20px;flex:1">Where on the pitch</h3><span class="small muted">${esc(usN)} attack →</span></div>
+   <div class="card"><div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><h3 style="font-size:20px;flex:1">Where on the pitch</h3><span class="small muted">${esc(usN)} attack ${endsFlip(m)?'←':'→'} <button type="button" class="lnkb" data-a="lends">Switch ends</button></span></div>
     <p class="small" style="margin:4px 0 6px">${last?`Tap the pitch to place: <b>${esc(lab(last))}</b> · ${esc(last.tm)}${last.pl?' · '+esc(last.pl):''}`:(m.ev.length?'Everything tagged so far is placed.':'Tag something, then tap where it happened. Shots: where taken. Kickouts: where they landed.')}</p>
     <div id="lpitch">${pitchFull(dots,'Live pitch').replace('</svg>',vLiveGrid()+'</svg>')}</div><div class="legend small"><span><i style="background:#1fd17a"></i>${esc(usN)} score</span><span><i style="background:#ff5a5a"></i>${esc(them)} score</span><span><i style="background:#ffd23f"></i>Wide / short</span><span><i style="background:#6aa5ff"></i>Kickout landing</span><span><i style="background:#c58cff"></i>45 entry</span><span><i style="background:#fff;border:1px solid #999"></i>Turnover / foul</span></div></div>
    ${liveTally(m)}
@@ -1673,7 +1673,7 @@ function sumText(f,m,kind){const usN=m.teams[0].name,them=m.teams[1].name,pers=k
 let lTick=null;
 function ensureTick(){if(lTick)return;lTick=setInterval(()=>{const el=document.getElementById('lclock');if(!el){clearInterval(lTick);lTick=null;return}const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(m){el.textContent=mmss(clockSecs(m));const e2=document.getElementById('lclock2');if(e2)e2.textContent=el.textContent}},1000)}
 document.addEventListener('click',e=>{const s=e.target.closest('#lpitch svg, #lplace svg');if(!s)return;const f=pickFix('liveF'),m=f&&liveDoc(f.id);if(!m)return;
-  const last=[...m.ev].filter(x=>isMine(m,x)).sort((p,q)=>(p.at||0)-(q.at||0)).reverse().find(x=>x.x==null&&!NOPLACE.includes(x.k));if(!last)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());
+  const last=[...m.ev].filter(x=>isMine(m,x)).sort((p,q)=>(p.at||0)-(q.at||0)).reverse().find(x=>x.x==null&&!NOPLACE.includes(x.k));if(!last)return;const pt=s.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(s.getScreenCTM().inverse());if(endsFlip(m)){q.x=145-q.x;q.y=90-q.y}
   last.x=Math.round(Math.max(0,Math.min(145,q.x))*10)/10;last.y=Math.round(Math.max(0,Math.min(90,q.y))*10)/10;S.lplace=false;liveSave({...m})});
 /* ---------- backup ---------- */
 const APPKEY='sideline-tagger',SVKEEP=['players','fixtures','oppteams','settings'];let BKNAME='Team';
@@ -2293,6 +2293,15 @@ function scoutSubCard(key){const by={};let n=0;(S.scAll||[]).forEach(({m})=>{con
     m.ev.forEach(x=>{if(x.k==='shot'&&x.tm===me.name&&x.pl===e.on&&PTS[x.o]&&(perOf(x)>perOf(e)||(perOf(x)===perOf(e)&&(x.t||0)>=(e.t||0)))){if(x.o==='goal')q.g++;else q.p+=PTS[x.o]}})})});
   const rows=Object.values(by).sort((a,b)=>(b.g*3+b.p)-(a.g*3+a.p)||b.n-a.n);if(!rows.length)return'';
   return `<div class="card" style="margin-top:16px"><h3 style="font-size:24px">Off the bench</h3><p class="small muted" style="margin:2px 0 8px">Players they brought on, from ${n} game${n===1?'':'s'} with subs tagged.</p><div class="scroll"><table><thead><tr><th>Player</th><th class="n">Times on</th><th>Came on</th><th class="n">Scored after</th></tr></thead><tbody>${rows.map(q=>`<tr><td><b>${esc(plTxt(q.pl))}</b></td><td class="n">${q.n}</td><td class="small">${esc(q.times.join(', '))}</td><td class="n">${q.g||q.p?q.g+'-'+q.p:'—'}</td></tr>`).join('')}</tbody></table></div></div>`}
+
+/* ---------- switch ends on the tagging map ---------- */
+const endsFlip=m=>{if(!m)return false;const h=+((m.clock||{}).half||1),b=!!(m.ends&&m.ends.flip1);return h%2?b:!b};
+function endsSync(){const f=view()==='live'&&pickFix('liveF'),m=f&&liveDoc(f.id);if(!m||!endsFlip(m))return;
+  document.querySelectorAll('#lpitch svg, #lplace svg').forEach(s=>{if(s.dataset.flip)return;s.dataset.flip='1';const g=document.createElementNS('http://www.w3.org/2000/svg','g');g.setAttribute('transform','rotate(180 72.5 45)');
+    [...s.childNodes].forEach(n=>{if(n.nodeName!=='defs'&&n.nodeName!=='title')g.appendChild(n)});s.appendChild(g);
+    g.querySelectorAll('text').forEach(t=>{const x=+t.getAttribute('x')||0,y=+t.getAttribute('y')||0;t.setAttribute('transform',((t.getAttribute('transform')||'')+` rotate(180 ${x} ${y})`).trim())})})}
+const _renderE=render;render=function(){_renderE();try{endsSync()}catch(e){}};
+Object.assign(A,{lends:()=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),h=+((m.clock||{}).half||1),now=endsFlip(m0),want=!now;m.ends={flip1:h%2?want:!want};liveSave(m);render()}});
 
 render();init();
 }
