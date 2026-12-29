@@ -560,15 +560,18 @@ function startList(){if(xGet('startHide')==='1')return'';
 function sampleExtra(pl,fx){let seed=11;const r=()=>(seed=(seed*16807)%2147483647)/2147483647,pick=a=>a[Math.floor(r()*a.length)];
   const past=fx.filter(f=>f.date<today()&&f.fp!=null).sort((a,b)=>b.date.localeCompare(a.date))[0];if(!past)return[];
   const fid=past.id,us=OWN()[1],them=past.opp,ev=[];let at=Date.now()-86400000*3;
-  const shooters=pl.filter(p=>p.num>=9&&p.num<=15),backs=pl.filter(p=>p.num>=2&&p.num<=8);
+  const shooters=pl.filter(p=>p.num>=9&&p.num<=15),backs=pl.filter(p=>p.num>=2&&p.num<=8),mids=pl.filter(p=>p.num>=5&&p.num<=11);
   const add=(o)=>{const h2=o.t>=1800;ev.push({x:null,y:null,at:at+=1000,...o,per:h2?'2':'1',t:h2?o.t-1800:o.t})};
   const shot=(tm,o,src)=>{const ours=tm===us,p=ours?pick(shooters).name:'#'+(9+Math.floor(r()*7));const d=o==='goal'?6+r()*8:o==='two'?41+r()*6:14+r()*24,a=(r()-.5)*1.5;
     const x=ours?145-Math.cos(a)*d:Math.cos(a)*d,y=45+Math.sin(a)*d;add({t:Math.floor(r()*3600),k:'shot',tm,pl:p,o,src:src||'Play',x:+x.toFixed(1),y:+Math.max(3,Math.min(87,y)).toFixed(1)})};
   const n=(k,c)=>{for(let i=0;i<c;i++)k(i)};
   const twoU=(past.fp||0)>=6?2:0,twoT=(past.ap||0)>=6?1:0;n(i=>shot(us,'goal'),past.fg||0);n(i=>shot(us,'two'),twoU);n(i=>shot(us,'point',i%4===3?'Free':'Play'),(past.fp||0)-twoU*2);n(()=>shot(us,'wide'),7);n(()=>shot(us,'short'),3);
   n(()=>shot(them,'goal'),past.ag||0);n(i=>shot(them,'two'),twoT);n(i=>shot(them,'point',i%3===2?'Free':'Play'),(past.ap||0)-twoT*2);n(()=>shot(them,'wide'),9);n(()=>shot(them,'short'),2);
-  n(i=>{const tm=i%2?us:them,win=r()<(tm===us?.68:.45)?tm:(tm===us?them:us),ours=tm===us;add({t:Math.floor(r()*3600),k:'ko',tm,win,how:'unknown',pl:'',x:+(ours?30+r()*50:65+r()*50).toFixed(1),y:+(8+r()*74).toFixed(1)})},30);
-  n(i=>{const tm=r()<.55?us:them;add({t:Math.floor(r()*3600),k:r()<.5?'tow':'tol',tm,pl:tm===us?pick(backs).name:'',x:+(20+r()*105).toFixed(1),y:+(5+r()*80).toFixed(1)})},26);
+  /* kickouts with who won them, some out of play, and turnovers with a player for both teams */
+  const who=tm=>tm===us?pick(r()<.6?mids:backs):null,named=tm=>{const p=who(tm);return p?{pl:p.name,pnum:String(p.num)}:{pl:'#'+(r()<.6?8+Math.floor(r()*4):2+Math.floor(r()*6))}};
+  n(i=>{const ours=i%2===1,tm=ours?us:them,q=r(),win=q<(ours?.64:.48)?tm:q<.92?(ours?them:us):'',d=r()<.25?20+r()*18:42+r()*42,h=r();
+    add({t:Math.floor(r()*3600),k:'ko',tm,win,how:!win?'out':h<.35?'clean':h<.75?'break':'unknown',pl:'',wp:1,...(win?named(win):{}),x:+(ours?d:145-d).toFixed(1),y:+(win?8+r()*74:r()<.5?.5:89.5).toFixed(1)})},32);
+  n(i=>{const tm=r()<.55?us:them,k=r()<.7?'tow':'tol',d=(k==='tow')===(tm===us)?20+r()*85:40+r()*85;add({t:Math.floor(r()*3600),k,tm,...named(tm),x:+d.toFixed(1),y:+(5+r()*80).toFixed(1)})},26);
   n(i=>{const tm=r()<.5?us:them;add({t:Math.floor(r()*3600),k:'e45',tm,pl:''})},34);
   n(i=>{const tm=r()<.5?us:them;add({t:Math.floor(r()*3600),k:'fc',tm,pl:tm===us?pick(backs).name:'#'+(2+Math.floor(r()*6)),x:+(30+r()*85).toFixed(1),y:+(5+r()*80).toFixed(1)})},18);
   add({t:2410,k:'yc',tm:them,pl:'#6'});
@@ -1019,7 +1022,7 @@ function pitchHalf(dots,title){if(HEAT.on)dots=heatLayer(dots);
    ${dots}</svg>`}
 function pitchFull(dots,title){if(HEAT.on)dots=heatLayer(dots);
   const ln=x=>`<line x1="${x}" y1="0" x2="${x}" y2="90"/>`;
-  return `<svg viewBox="-4 -4 153 98" class="apitch" role="img" aria-label="${esc(title)}"><rect x="-4" y="-4" width="153" height="98" fill="#3f9c52"/>${[1,3,5,7,9].map(i=>`<rect x="${i*14.5}" y="0" width="14.5" height="90" fill="#46a85a"/>`).join('')}<g fill="#fff" fill-opacity=".75" font-size="2.9" font-family="Barlow,sans-serif" font-weight="600" text-anchor="middle">${[[20,'20m'],[45,'45m'],[72.5,'Halfway'],[100,'45m'],[125,'20m']].map(([x,t])=>`<text x="${x}" y="93">${t}</text>`).join('')}</g>
+  return `<svg viewBox="-4 -4 153 98" class="apitch" role="img" aria-label="${esc(title)}"><rect x="-4" y="-4" width="153" height="98" fill="#3f9c52"/>${[1,3,5,7,9].map(i=>`<rect x="${i*14.5}" y="0" width="14.5" height="90" fill="#46a85a"/>`).join('')}<g fill="#fff" fill-opacity=".75" font-size="2.9" font-family="Barlow,sans-serif" font-weight="600" text-anchor="middle" dominant-baseline="central">${[[20,'20m'],[45,'45m'],[72.5,'Halfway'],[100,'45m'],[125,'20m']].map(([x,t])=>`<text x="${x}" y="92">${t}</text>`).join('')}</g>
    <g fill="none" stroke="#fff" stroke-width=".4" opacity=".9"><rect x="0" y="0" width="145" height="90"/>${[13,20,45,72.5,100,125,132,...(isStick()?[65,80]:[])].map(ln).join('')}
    <path d="M20 10.36A40 40 0 0 1 20 79.64M125 10.36A40 40 0 0 0 125 79.64" stroke-dasharray="1.6 1"/><rect x="0" y="38" width="4.5" height="14"/><rect x="0" y="35.5" width="13" height="19"/><rect x="140.5" y="38" width="4.5" height="14"/><rect x="132" y="35.5" width="13" height="19"/><path d="M20 32A13 13 0 0 1 20 58M125 32A13 13 0 0 0 125 58"/></g>${goalSVG(0,-1)}${goalSVG(145,1)}
    <path d="M2 45h12" stroke="#fff" stroke-width=".8" marker-end="url(#aar)"/><defs><marker id="aar" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path d="M0 0L10 5L0 10z" fill="#fff"/></marker></defs>
