@@ -710,7 +710,7 @@ function liveTally(m){const usN=m.teams[0].name,them=m.teams[1].name,mode=S.ltal
 /* ---------- little explainers ("?" buttons) ---------- */
 const TIPS={
  shots:['Shots','<p><b>Point, 2-pointer, goal:</b> a score. A 2-pointer is a point scored from outside the arc.</p><p><b>Wide:</b> missed, off target. <b>Short:</b> dropped short, saved or blocked.</p><p>Tick <b>From a free</b> before tagging a shot from a free, or <b>From a 45</b> (<b>From a 65</b> in hurling and camogie) for one from a 45 or 65, so they’re counted separately from play.</p><p>Tap the player’s number first if you know it. It’s optional.</p>'],
- kto:['Kickouts, turnovers and attacks','<p><b>Kickout won, lost or out of play:</b> what happened to this team’s kickout. Then tap where it landed and the player who won it, on either team.</p><p><b>Turnover won / lost:</b> possession changing hands in open play, from a tackle, block, interception or misplaced pass.</p><p><b>45 entry:</b> the team carried or kicked the ball inside the opposition 45. Comparing entries with scores shows how well you use the ball.</p>'],
+ kto:['Kickouts, turnovers and attacks','<p><b>Kickout won, lost or out of play:</b> what happened to this team’s kickout. Then tap where it landed and the player who won it, on either team.</p><p><b>Turnover won / lost:</b> possession changing hands in open play, from a tackle, block, interception or misplaced pass. Then tap where it was and the player who won or lost it.</p><p><b>45 entry:</b> the team carried or kicked the ball inside the opposition 45. Comparing entries with scores shows how well you use the ball.</p>'],
  where:['Where on the pitch','<p>When ticked, the pitch pops up after each tag so you can tap where it happened: where a shot was taken, or where a kickout landed. This builds the shot map and heat map.</p><p>Untick it if you only want the stats, or if tagging alone gets too busy.</p>'],
  xml:['Importing XML','<p>If you tag games on video in XML-supported analysis software, export the game as an XML file and import it here. Its scores, shots, kickouts and turnovers join your season analysis.</p><p>You can pick several files at once. Live-tagged games can be exported as XML too.</p>'],
  backup:['Your tags live on this phone','<p>Everything you tag is saved on this phone, and it works with no signal at the pitch.</p><p>Clearing your browser’s data, or losing the phone, deletes it. Download a backup every few games and keep it somewhere safe, such as your email or a cloud drive.</p>'],
@@ -1046,6 +1046,19 @@ function koPanel(ev,tm,other,dir,rag){const K=koSum(ev,tm,dir),pc=K.n?Math.round
     ${!K.n?'<p class="small muted b3n">No kickouts tagged yet.</p>':K.pts.length<K.n?`<p class="small muted b3n">${K.pts.length} of ${K.n} kickouts placed on the pitch.</p>`:''}
     ${rows.length?`<table class="shtab kot"><thead><tr><th></th><th>Won</th><th>Lost</th><th>Out</th><th>Won %</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${r.lab}</th><td><b>${r.won}</b></td><td>${r.lost}</td><td>${r.out}</td><td>${Math.round(r.won/r.n*100)}%</td></tr>`).join('')}</tbody></table>`:''}
     ${K.wonBy.length?`<p class="small" style="margin:2px 0 0"><b>Won by:</b> ${esc(koNames(K.wonBy,5))}</p>`:''}${K.lostTo.length?`<p class="small" style="margin:2px 0 0"><b>Lost to ${esc(other)}:</b> ${esc(koNames(K.lostTo,5))} </p>`:''}</div>`}
+/* turnovers won by one team, drawn with that team attacking left to right. One tag counts for both sides (their "lost" is our "won"),
+   so each map only shows the ball that team won, and every turnover is on one map */
+function toSum(ev,tm,dir){const l=ev.filter(e=>(e.k==='tow'&&e.tm===tm)||(e.k==='tol'&&e.tm!==tm)).map(e=>({pos:npos(e,dir[tm]),w:e.k==='tow'?e.pl||'':'',by:e.k==='tol'?e.pl||'':'',num:e.k==='tow'&&e.pl?String(e.pnum||plNum(e.pl)[0]||''):''}));
+  const pts=l.filter(k=>k.pos).map(k=>({...k,X:k.pos.X,Y:k.pos.Y})),row=(lab,f)=>({lab,n:pts.filter(f).length}),top=q=>{const o={};l.forEach(k=>{if(k[q])o[k[q]]=(o[k[q]]||0)+1});return Object.entries(o).sort((a,b)=>b[1]-a[1])};
+  return{n:l.length,pts,zone:[row('In defence (own 45)',k=>k.X<45),row('In midfield',k=>k.X>=45&&k.X<=100),row('In attack (their 45)',k=>k.X>100)],side:['Left','Centre','Right'].map(z=>row(z,k=>sideOf(k.Y)===z)),wonBy:top('w'),lostBy:top('by')}}
+function toPanel(ev,tm,other,dir,mine,fc){const K=toSum(ev,tm,dir),L=toSum(ev,other,dir).n,net=K.n-L,rows=[...K.zone,...K.side].filter(r=>r.n);
+  return `<div class="card b3"><div class="kick">Turnovers won by ${esc(tm)}</div><div class="b3h"><b class="cond ${mine?'up':''}">${K.n}</b><span class="muted">won</span><b class="cond ${mine?'down':''}">${L}</b><span class="muted">lost</span></div>
+    <div class="b3s"><span>Net <b class="${mine?(net>0?'up':net<0?'down':''):''}">${net>0?'+':''}${net}</b></span><span>Frees conceded <b>${fc}</b></span></div>
+    ${pitchFull(K.pts.map(k=>koMark({X:k.X,Y:k.Y,res:mine?'won':'lost',num:k.num})).join(''),'Turnovers won by '+tm)}
+    <div class="legend small"><span><i style="background:${mine?'#1fd17a':'#ff5a5a'}"></i>${esc(tm)} won the ball</span><span>Number = player who won it, if named</span><span>Attacking left to right</span></div>
+    ${!K.n?'<p class="small muted b3n">No turnovers tagged yet.</p>':K.pts.length<K.n?`<p class="small muted b3n">${K.pts.length} of ${K.n} turnovers placed on the pitch.</p>`:''}
+    ${rows.length?`<table class="shtab kot"><thead><tr><th></th><th>Won</th><th>Share</th></tr></thead><tbody>${rows.map(r=>`<tr><th scope="row">${r.lab}</th><td><b>${r.n}</b></td><td>${Math.round(r.n/K.pts.length*100)}%</td></tr>`).join('')}</tbody></table>`:''}
+    ${K.wonBy.length?`<p class="small" style="margin:2px 0 0"><b>Won by:</b> ${esc(koNames(K.wonBy,5))}</p>`:''}${K.lostBy.length?`<p class="small" style="margin:2px 0 0"><b>Lost by ${esc(other)}:</b> ${esc(koNames(K.lostBy,5))}</p>`:''}</div>`}
 const pct=(a,b)=>b?Math.round(a/b*100)+'%':'—';
 const pctN=(a,b)=>b?Math.round(a/b*100):null;
 const RAG=v=>v==null||isNaN(v)?'':v>=66?'rag-g':v>=50?'rag-a':'rag-r';
@@ -1236,12 +1249,13 @@ function koWho(m,f,tm){const side=tm===m.teams[0].name?'us':'them',st=subState(m
   if(!out.length)for(let i=1;i<=15;i++)add('#'+i,i,'');
   [...st.on].forEach(pl=>add(pl,pl.startsWith('#')?pl.slice(1):plNum(pl)[0]||'–',pl.startsWith('#')?'':surname(pl)));return out}
 /* keep the winner's number with the tag, so maps can show it even for typed-in players */
-function koNum(m,f,e){delete e.pnum;if(e.pl&&!e.pl.startsWith('#')){const o=koWho(m,f,e.win).find(q=>q.pl===e.pl);if(o&&/^\d+$/.test(o.num))e.pnum=String(o.num)}}
-/* the kickout that the sheet is open for */
-const koOpen=m=>S.lko?m.ev.find(e=>e.k==='ko'&&e.at===S.lko&&isMine(m,e)):null;
-function koSheet(m,f,e){const out=e.how==='out',who=out?[]:koWho(m,f,e.win);
-  return out?'':`<div class="lsec" style="margin-top:10px">Who won it for ${esc(e.win)}?</div>${m.mode==='dual'&&tagSide(m)!=='both'&&e.win!==e.tm?'<p class="small muted" style="margin:0 0 6px">Your partner doesn’t tag this one, not even as a turnover.</p>':''}<div class="pchips kwho">${who.map(o=>`<button type="button" class="pchip ${e.pl===o.pl?'on':''}${o.off?' off':''}" data-a="kpl" data-id="${esc(o.pl)}" aria-pressed="${e.pl===o.pl}" title="${esc(o.pl)}">${esc(o.num)}${o.lab?`<span>${esc(o.lab)}</span>`:''}</button>`).join('')}</div>
-    <div class="khow"><span class="small muted">Optional:</span>${[['clean','Clean catch'],['break','Break']].map(([k,l])=>`<button type="button" class="mfb ${e.how===k?'on':''}" data-a="khow" data-id="${k}" aria-pressed="${e.how===k}">${l}</button>`).join('')}</div>`}
+function koNum(m,f,e){delete e.pnum;if(e.pl&&!e.pl.startsWith('#')){const o=koWho(m,f,e.k==='ko'?e.win:e.tm).find(q=>q.pl===e.pl);if(o&&/^\d+$/.test(o.num))e.pnum=String(o.num)}}
+/* the kickout or turnover that the sheet is open for */
+const isTo=e=>e.k==='tow'||e.k==='tol';
+const koOpen=m=>S.lko?m.ev.find(e=>(e.k==='ko'||isTo(e))&&e.at===S.lko&&isMine(m,e)):null;
+function koSheet(m,f,e){const to=isTo(e),out=e.how==='out',wt=to?e.tm:e.win,who=out?[]:koWho(m,f,wt);
+  return out?'':`<div class="lsec" style="margin-top:10px">${to&&e.k==='tol'?`Who lost it for ${esc(wt)}?`:`Who won it for ${esc(wt)}?`}</div>${!to&&m.mode==='dual'&&tagSide(m)!=='both'&&e.win!==e.tm?'<p class="small muted" style="margin:0 0 6px">Your partner doesn’t tag this one, not even as a turnover.</p>':''}<div class="pchips kwho">${who.map(o=>`<button type="button" class="pchip ${e.pl===o.pl?'on':''}${o.off?' off':''}" data-a="kpl" data-id="${esc(o.pl)}" aria-pressed="${e.pl===o.pl}" title="${esc(o.pl)}">${esc(o.num)}${o.lab?`<span>${esc(o.lab)}</span>`:''}</button>`).join('')}</div>
+    ${to?'':`<div class="khow"><span class="small muted">Optional:</span>${[['clean','Clean catch'],['break','Break']].map(([k,l])=>`<button type="button" class="mfb ${e.how===k?'on':''}" data-a="khow" data-id="${k}" aria-pressed="${e.how===k}">${l}</button>`).join('')}</div>`}`}
 /* scores from a placed ball other than a free: a 45 in football and ladies football, a 65 in hurling and camogie */
 const PBK=()=>isStick()?'65':'45';const isPB=e=>e.src==='45'||e.src==='65';const srcTag=e=>e.src==='Free'?' (free)':e.src==='Penalty'?' (penalty)':isPB(e)?' ('+e.src+')':'';
 const ELAB={tow:'Turnover won',tol:'Turnover lost',fc:'Foul (free conceded)',e45:'45 entry',yc:'Yellow card',rc:'Red card',ue:'Unforced error',sub:'Substitution'};;
@@ -1264,12 +1278,12 @@ V.live=()=>{
   const mfOk=mapFilt(m),dots=m.ev.filter(e=>e.x!=null&&mfOk(e)).map(e=>{const us=e.tm===usN,col=e.k==='shot'?(PTS[e.o]?(us?'#1fd17a':'#ff5a5a'):'#ffd23f'):e.k==='ko'?'#6aa5ff':e.k==='e45'?'#c58cff':'#fff';return `<circle cx="${e.x}" cy="${e.y}" r="${e.k==='shot'?1.7:1.3}" fill="${col}" stroke="#0b2a17" stroke-width=".35"${e.k==='shot'&&!PTS[e.o]?' fill-opacity=".85"':''}/>`}).join('');
   const lab=e=>e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?'Kickout '+koTxt(e):ELAB[e.k]||e.k;
   const ask=askWhere(),plName=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):((P(S.lpl)||{}).name||'')):'';
-  const hint=e=>e.k==='shot'?'Tap where the shot was taken.':e.k==='ko'?(e.x!=null?'Placed. Tap again to move it.':e.how==='out'?'Tap where it went out.':'Tap where the kickout landed.'):'Tap where it happened.';
+  const hint=e=>e.k==='shot'?'Tap where the shot was taken.':e.k==='ko'?(e.x!=null?'Placed. Tap again to move it.':e.how==='out'?'Tap where it went out.':'Tap where the kickout landed.'):isTo(e)&&e.x!=null?'Placed. Tap again to move it.':'Tap where it happened.';
   const kEv=S.lplace&&koOpen(m),shE=kEv||last;
   const sheet=S.lplace&&shE?`<div class="lsheet" role="dialog" aria-modal="true" aria-label="Place on the pitch"><div class="lsheet-in">
-     <div class="lsheet-h"><div style="flex:1;min-width:0"><div class="small muted">${kEv&&!kEv.win?'Where did it go out?':kEv?'Where did it land, and who won it?':'Where on the pitch?'}</div><b style="font-size:19px">${esc(lab(shE))}</b> <span class="small muted">${esc(shE.tm)}${esc(plNote(shE))}</span></div><button class="btn ghost" data-a="lundo">Undo</button><button class="btn" data-a="lskip">${kEv&&(kEv.x!=null||kEv.pl)?'Done':'Skip'}</button></div>
+     <div class="lsheet-h"><div style="flex:1;min-width:0"><div class="small muted">${kEv&&isTo(kEv)?`Where was it, and who ${kEv.k==='tol'?'lost':'won'} it?`:kEv&&!kEv.win?'Where did it go out?':kEv?'Where did it land, and who won it?':'Where on the pitch?'}</div><b style="font-size:19px">${esc(lab(shE))}</b> <span class="small muted">${esc(shE.tm)}${esc(plNote(shE))}</span></div><button class="btn ghost" data-a="lundo">Undo</button><button class="btn" data-a="lskip">${kEv&&(kEv.x!=null||kEv.pl)?'Done':'Skip'}</button></div>
      <p class="small" style="margin:2px 0 6px">${hint(shE)} <span class="muted">${esc(usN)} attack ${endsFlip(m)?'←':'→'} <button type="button" class="lnkb" data-a="lends">Switch ends</button></span></p>
-     <div id="lplace">${pitchFull(kEv?(kEv.x!=null?koMark({X:kEv.x,Y:kEv.y,res:koTxt(kEv),num:plNum(kEv.pl)[0]}):''):dots,'Place on the pitch').replace('</svg>',vLiveGrid()+'</svg>')}</div>${kEv?koSheet(m,f,kEv):''}</div></div>`:'';
+     <div id="lplace">${pitchFull(kEv?(kEv.x!=null?koMark({X:kEv.x,Y:kEv.y,res:isTo(kEv)?(kEv.k==='tow'?'won':'lost'):koTxt(kEv),num:kEv.pnum||plNum(kEv.pl)[0]}):''):dots,'Place on the pitch').replace('</svg>',vLiveGrid()+'</svg>')}</div>${kEv?koSheet(m,f,kEv):''}</div></div>`:'';
   const toast=S.ltoast?`<div class="ltoast" role="status"><span>✓ ${esc(S.ltoast.txt)}</span><button type="button" data-a="${S.ltoast.act||'lundo'}">Undo</button></div>`:'';
   return xflash()+head+`<div class="lbar" aria-hidden="true"><span><span class="small">${esc(usN)}</span> <b class="cond">${a.g}-${a.p}</b></span><span class="lbar-c"><b class="cond" id="lclock2">${mmss(clockSecs(m))}</b> <span class="small">${perShort(half)}</span></span><span><b class="cond">${b.g}-${b.p}</b> <span class="small">${esc(them)}</span></span><button class="btn ${c.run?'ghost':''}" data-a="lclock"${S.lfoc?'':' tabindex="-1"'}>${c.run?'Pause':'Start'}</button>${S.lfoc?'<button type="button" class="lbx" data-a="lfoc" aria-label="Leave match mode" title="Leave match mode"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>':''}</div>
   <div class="live">
@@ -1684,12 +1698,9 @@ function sumBig3(s,usN,them){const U=s.us,O=s.them,ev=s.ev,placed=(l)=>l.filter(
   const miss=e=>`<path d="M${e.x-1.3} ${e.y-1.3}L${e.x+1.3} ${e.y+1.3}M${e.x+1.3} ${e.y-1.3}L${e.x-1.3} ${e.y+1.3}" stroke="#ffd23f" stroke-width=".8"/>`;
   const shots=ev.filter(e=>e.k==='shot'),sp=placed(shots);
   const scMap=sp.map(e=>PTS[e.o]?dot(e,e.tm===usN?'#1fd17a':'#ff5a5a',e.o==='goal'?2.3:1.8):miss(e)).join('');
-  const tos=ev.filter(e=>e.k==='tow'||e.k==='tol'),tp=placed(tos),weWon=e=>(e.k==='tow')===(e.tm===usN);
-  const toMap=tp.map(e=>dot(e,weWon(e)?'#1fd17a':'#ff5a5a')).join('');
   const kd=mDir({teams:[{name:usN},{name:them}],ev});
   const note=(pl,all,what)=>all.length?(pl.length<all.length?`<p class="small muted b3n">${pl.length} of ${all.length} ${what} placed on the pitch.</p>`:''):`<p class="small muted b3n">No ${what} tagged yet.</p>`;
   const tone=v=>v>0?'up':v<0?'down':'';
-  const net=U.tow-U.tol;
   return `<div class="big3">
    <div class="card b3"><div class="kick">Scores</div><div class="b3h"><b class="cond ${tone(U.t-O.t)}">${U.txt}</b><span class="muted">v</span><b class="cond">${O.txt}</b></div>
     <table class="shtab"><thead><tr><th></th><th>${esc(usN)}</th><th>${esc(them)}</th></tr></thead><tbody>
@@ -1698,10 +1709,7 @@ function sumBig3(s,usN,them){const U=s.us,O=s.them,ev=s.ev,placed=(l)=>l.filter(
     <div class="b3s"><span>Wides <b>${U.wide}</b> v <b>${O.wide}</b></span><span>From frees <b>${U.freePts}</b> v <b>${O.freePts}</b> pts</span></div>
     ${pitchFull(scMap,'Score map')}${note(sp,shots,'shots')}
     <div class="legend small"><span><i style="background:#1fd17a"></i>${esc(usN)} score</span><span><i style="background:#ff5a5a"></i>${esc(them)} score</span><span><b style="color:#d4a000">✕</b> Wide / short</span></div></div>
-   <div class="card b3"><div class="kick">Turnovers</div><div class="b3h"><b class="cond up">${U.tow}</b><span class="muted">won</span><b class="cond down">${U.tol}</b><span class="muted">lost</span></div>
-    <div class="b3s"><span>Net <b class="${tone(net)}">${net>0?'+':''}${net}</b></span><span>Frees conceded <b>${U.fc}</b> v <b>${O.fc}</b></span></div>
-    ${pitchFull(toMap,'Turnover map')}${note(tp,tos,'turnovers')}
-    <div class="legend small"><span><i style="background:#1fd17a"></i>${esc(usN)} won the ball</span><span><i style="background:#ff5a5a"></i>${esc(usN)} lost the ball</span></div></div>
+   ${toPanel(ev,usN,them,kd,true,U.fc)}${toPanel(ev,them,usN,kd,false,O.fc)}
   </div><div class="big3" style="margin-top:14px">${koPanel(ev,usN,them,kd[usN],true)}${koPanel(ev,them,usN,kd[them],false)}
   </div>${RAGKEY}`}
 function discCard(ev,usN,them){const side=tm=>{const d={};ev.forEach(e=>{if(e.tm!==tm)return;const k=e.pl||'Not named';if(!['fc','yc','rc'].includes(e.k))return;const o=d[k]=d[k]||{f:0,y:0,r:0};if(e.k==='fc')o.f++;else if(e.k==='yc')o.y++;else o.r++});
@@ -1911,8 +1919,8 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  lev:k=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0)return;const m=JSON.parse(JSON.stringify(m0)),usN=m.teams[0].name,them=m.teams[1].name,ms=tagSide(m),tm=((m.mode==='dual'&&ms&&ms!=='both')?ms:(S.lt||'us'))==='us'?usN:them,c=m.clock||{};
    const pl=S.lpl?(S.lpl.startsWith('#')?S.lpl:S.lpl.startsWith('~')?S.lpl.slice(1):(P(S.lpl)||{}).name||''):'',base={t:clockSecs(m),per:String(c.half||1),tm,pl,x:null,y:null,at:Date.now(),...vidStamp()};let e;
    if(LEV[k][1]==='shot')e={...base,k:'shot',o:k==='short'?'short':k,src:S.lfree?'Free':S.l45?PBK():S.lpen?'Penalty':'Play'};
-   else if(LEV[k][1]==='ko')e={...base,k:'ko',pl:k==='kow'?pl:'',win:k==='kow'?tm:k==='kol'?(tm===usN?them:usN):'',how:k==='koo'?'out':'unknown',wp:1};else e={...base,k};if(e.k==='ko'&&e.pl)koNum(m,f,e);
-   m.ev.push(e);S.lpl='';S.lfree=false;S.l45=false;S.lpen=false;S.lplace=askWhere()&&!NOPLACE.includes(e.k);S.lko=e.k==='ko'?e.at:0;
+   else if(LEV[k][1]==='ko')e={...base,k:'ko',pl:k==='kow'?pl:'',win:k==='kow'?tm:k==='kol'?(tm===usN?them:usN):'',how:k==='koo'?'out':'unknown',wp:1};else e={...base,k};if((e.k==='ko'||isTo(e))&&e.pl)koNum(m,f,e);
+   m.ev.push(e);S.lpl='';S.lfree=false;S.l45=false;S.lpen=false;S.lplace=askWhere()&&!NOPLACE.includes(e.k);S.lko=e.k==='ko'||isTo(e)?e.at:0;
    const lb=e.k==='shot'?(OUTL[e.o]||'Shot')+srcTag(e):e.k==='ko'?'Kickout '+koTxt(e):LEV[k][0];
    const at=Date.now(),dd=pl&&discOf(m,tm)[pl],xtra=k==='yc'&&dd&&dd.y>=2?' — 2nd yellow: sent off':k==='fc'&&dd&&dd.f>=3?` — ${dd.f} fouls`:'';S.ltoast={txt:lb+' · '+tm+(e.pl?' · '+e.pl:'')+xtra,at};try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
    if(xGet('autoSw')!=='0'&&(m.mode!=='dual'||ms==='both')&&((e.k==='shot'&&['point','two','goal','wide'].includes(e.o))||k==='kol'||k==='koo'||k==='tol'||k==='fc')){S.lt=(S.lt||'us')==='us'?'them':'us';S.lsw=at;S.ltoast.txt+=' → now tagging '+(S.lt==='us'?usN:them)}
@@ -1941,7 +1949,7 @@ const A={ltal:k=>{S.ltal=k;render()},ltalGo:()=>{const e=document.getElementById
  cfClear:k=>{if(S.cf){S.cf[k]='';render()}},
  cfBg:k=>{S.cbg=S.cbg||{};S.cbg[k]=S.cbg[k]===false;render()},
  lskip:()=>{S.lplace=false;S.lko=0;render()},
- kpl:v=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0||!koOpen(m0))return;const m=JSON.parse(JSON.stringify(m0)),e=koOpen(m);e.pl=e.pl===v?'':v;e.wp=1;koNum(m,f,e);if(e.pl&&e.x!=null){S.lplace=false;S.lko=0;lToast(`Kickout ${koTxt(e)} · ${e.tm} · won by ${plTxt(e.pl)}`)}liveSave(m)},
+ kpl:v=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0||!koOpen(m0))return;const m=JSON.parse(JSON.stringify(m0)),e=koOpen(m);e.pl=e.pl===v?'':v;if(e.k==='ko')e.wp=1;koNum(m,f,e);if(e.pl&&e.x!=null){S.lplace=false;S.lko=0;lToast(isTo(e)?`${LEV[e.k][0]} · ${e.tm} · ${plTxt(e.pl)}`:`Kickout ${koTxt(e)} · ${e.tm} · won by ${plTxt(e.pl)}`)}liveSave(m)},
  khow:v=>{const f=pickFix('liveF'),m0=f&&liveDoc(f.id);if(!m0||!koOpen(m0))return;const m=JSON.parse(JSON.stringify(m0)),e=koOpen(m);e.how=e.how===v?'unknown':v;liveSave(m)},
  pheat:v=>{try{localStorage.setItem('pitchHeat',v)}catch(e){}render()},
  xmlOut:id=>xmlOut(id),noXflash:()=>{S.xflash='';render()},
@@ -2482,7 +2490,17 @@ async function dkBuild(){const C0=cardCtx('ft');if(!C0)return[];await cardFonts(
       const f1='600 27px Barlow,sans-serif';x.fillStyle='rgba(255,255,255,.85)';if(K.wonBy.length)x.fillText(cardFit(x,'Won by: '+koNames(K.wonBy,4),780,f1),X+30,946);if(K.lostTo.length)x.fillText(cardFit(x,`Lost to: ${koNames(K.lostTo,4)}`,780,f1),X+30,982);
       nt.push(`${nm} ${KO}: won ${K.won}, lost ${K.lost}, out of play ${K.out} (${pc(K.won,K.n)} won).`)});
     out.push({cv,note:nt.join('\n')})}
-  /* 6 turnovers and attacks */
+  /* 6 turnovers: one map per team */
+  if(U.tow+U.tol){const{cv,x}=dkNew(C,'Turnovers','',n++),dir=mDir(m),nt=[];
+    [[C.usN,C.them,90,'won'],[C.them,C.usN,990,'lost']].forEach(([nm,oth,X,col])=>{const K=toSum(s.ev,nm,dir);dkPanel(x,X,220,840,780);x.textAlign='left';x.fillStyle='#fff';
+      x.fillText(cardFit(x,`Won by ${nm}`,640,'800 48px "Barlow Condensed",sans-serif'),X+30,283);x.textAlign='right';x.font='800 60px "Barlow Condensed",sans-serif';x.fillText(String(K.n),X+810,287);x.textAlign='left';
+      x.font='600 27px Barlow,sans-serif';x.fillStyle='rgba(255,255,255,.85)';x.fillText('Attacking left to right. Number = who won it, if named.',X+30,331);
+      dkPitch(x,X+30,352,780,K.pts.map(k=>({X:k.X,Y:k.Y,num:k.num,res:col})));if(!K.pts.length){x.fillStyle='#fff';x.font='600 28px Barlow,sans-serif';x.textAlign='center';x.fillText(K.n?'No locations placed.':'None tagged.',X+420,570);x.textAlign='left'}
+      if(K.pts.length){x.font='700 30px Barlow,sans-serif';x.fillStyle='#fff';x.fillText(`Defence ${K.zone[0].n}   Midfield ${K.zone[1].n}   Attack ${K.zone[2].n}`,X+30,908)}
+      const f1='600 27px Barlow,sans-serif';x.fillStyle='rgba(255,255,255,.85)';if(K.wonBy.length)x.fillText(cardFit(x,'Won by: '+koNames(K.wonBy,4),780,f1),X+30,946);if(K.lostBy.length)x.fillText(cardFit(x,`Lost by ${oth}: ${koNames(K.lostBy,4)}`,780,f1),X+30,982);
+      nt.push(`Turnovers won by ${nm}: ${K.n}${K.pts.length?` (defence ${K.zone[0].n}, midfield ${K.zone[1].n}, attack ${K.zone[2].n})`:''}.`)});
+    out.push({cv,note:nt.join('\n')})}
+  /* turnovers and attacks */
   if(U.tow+U.tol+U.e45+O.e45){const{cv,x}=dkNew(C,'Turnovers and attacks','',n++);
     dkBars(x,C,[['Turnovers won',U.tow,O.tow,U.tow,O.tow],['45 entries',U.e45,O.e45,U.e45,O.e45],['45 entry to shot',U.e45?`${U.e45s}/${U.e45} · ${pc(U.e45s,U.e45)}`:'–',O.e45?`${O.e45s}/${O.e45} · ${pc(O.e45s,O.e45)}`:'–',U.e45?U.e45s/U.e45:0,O.e45?O.e45s/O.e45:0],['45 entry to score',U.e45?`${U.e45g}/${U.e45} · ${pc(U.e45g,U.e45)}`:'–',O.e45?`${O.e45g}/${O.e45} · ${pc(O.e45g,O.e45)}`:'–',U.e45?U.e45g/U.e45:0,O.e45?O.e45g/O.e45:0]],90,270,1740);
     out.push({cv,note:`Turnovers won ${U.tow} v ${O.tow}. 45 entries ${U.e45} v ${O.e45}, to a shot ${pc(U.e45s,U.e45)} v ${pc(O.e45s,O.e45)}.`})}
